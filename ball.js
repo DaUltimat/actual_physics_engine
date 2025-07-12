@@ -1,0 +1,32 @@
+const friction = .99;
+
+class Ball {
+    constructor(x, y, radius) {
+        this.pos = new Vector(x, y);
+        this.acc = new Vector(0, 0);
+        this.vel = new Vector(0, 0);
+
+        this.radius = radius;
+
+        this.acceleration = .1;
+
+        this.keys = {w: false, a: false, s: false, d: false};
+    }
+
+    update() {
+        register(this);
+        this.update_pos();
+        this.draw();
+    }
+
+    update_pos() {
+        this.acc = this.acc.unit().multi_one(this.acceleration);
+        this.vel = this.vel.add(this.acc);
+        this.vel = this.vel.multi_one(friction);
+        this.pos = this.pos.add(this.vel);
+    }
+
+    draw() {
+        render.circle(this.pos, this.radius);
+    }
+}

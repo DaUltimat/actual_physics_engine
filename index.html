@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Physics Engine</title>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.querySelector("#canvas");
+        const c = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth - 2;
+        canvas.height = window.innerHeight + 2;
+    </script>
+
+    <script src="render.js"></script>
+    <script src="vector.js"></script>
+    <script src="control.js"></script>
+    <script src="ball.js"></script>
+    <script src="collision.js"></script>
+    <script src="engine.js"></script>
+</body>
+</html>

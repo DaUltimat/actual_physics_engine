@@ -1,0 +1,21 @@
+{
+  "name": "physics_engine",
+  "version": "1.0.1",
+  "description": "An improved and inspired physics engine from the creator danielstuts on youtube, made more understandable, intuitive and functional.",
+  "main": "engine.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "physics_engine"
+  },
+  "keywords": [
+    "physics",
+    "simulation",
+    "simulating",
+    "framework"
+  ],
+  "author": "Alex Albul",
+  "license": "ISC"
+}
