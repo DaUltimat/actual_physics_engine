@@ -21,7 +21,7 @@ class Vector {
     }
 
     mag() {
-        return Math.sqrt(this.x**2 + this.y**2);
+        return Math.sqrt(this.x ** 2 + this.y ** 2);
     }
 
     normal() {
@@ -29,7 +29,7 @@ class Vector {
     }
 
     unit() {
-        if(this.mag() == 0) {
+        if (this.mag() == 0) {
             return new Vector(0, 0);
         }
         return new Vector(this.x / this.mag(), this.y / this.mag());

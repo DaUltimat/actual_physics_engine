@@ -1,16 +1,18 @@
-const friction = .99;
-
 class Ball {
-    constructor(x, y, radius) {
+    constructor(x, y, radius, mass) {
         this.pos = new Vector(x, y);
         this.acc = new Vector(0, 0);
         this.vel = new Vector(0, 0);
 
+        this.mass = mass;
+        this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
+        this.elasticity = 1;
+
         this.radius = radius;
 
-        this.acceleration = .1;
+        this.acceleration = 1;
 
-        this.keys = {w: false, a: false, s: false, d: false};
+        this.keys = { w: false, a: false, s: false, d: false };
     }
 
     update() {
