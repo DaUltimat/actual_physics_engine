@@ -1,16 +1,17 @@
 class Ball {
-    constructor(x, y, radius, mass) {
+    constructor(x, y, radius, mass, color = "red") {
         this.pos = new Vector(x, y);
         this.acc = new Vector(0, 0);
         this.vel = new Vector(0, 0);
 
         this.mass = mass;
         this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
-        this.elasticity = 1;
-
+        this.elasticity = .25;
         this.radius = radius;
 
-        this.acceleration = 1;
+        this.acceleration = .1;
+
+        this.color = color;
 
         this.keys = { w: false, a: false, s: false, d: false };
     }
@@ -18,7 +19,6 @@ class Ball {
     update() {
         register(this);
         this.update_pos();
-        this.draw();
     }
 
     update_pos() {
@@ -29,6 +29,6 @@ class Ball {
     }
 
     draw() {
-        render.circle(this.pos, this.radius);
+        render.circle(this.pos, this.radius, this.color);
     }
 }

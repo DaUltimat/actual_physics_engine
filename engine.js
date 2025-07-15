@@ -1,7 +1,9 @@
 let balls = [];
-// default_spawn();
-random_spawn(50);
-balls[0].elasticity = .1;
+default_spawn();
+balls[0].color = "blue";
+
+let walls = [new Wall(500, 300, 700, 600)];
+surround_walls();
 
 const friction = .99;
 
@@ -15,13 +17,20 @@ function loop() {
         for (var j = 0; j < balls.length; j++) {
             if (j != i) {
                 let next = balls[j];
-                if (detect_collision_bb(ball, next)) {
-                    penetration_collision_bb(ball, next);
-                    resolve_collision_bb(ball, next);
-                };
+                collision_bb(ball, next);
             }
         }
+
+        for (var k = 0; k < walls.length; k++) {
+            collision_bw(balls[i], walls[k]);
+        }
     }
+
+    for (var i = 0; i < walls.length; i++) {
+        walls[i].draw();
+    }
+
+    balls.forEach(ball => ball.draw());
 }
 
 loop();

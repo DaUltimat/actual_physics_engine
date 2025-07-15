@@ -1,28 +1,5 @@
-function comparatorSearch(val, array) {
-    let i = array.length / 2;
-    let target = array[Math.floor(i)];
-
-    let more;
-
-    while (1) {
-        if (target > val) {
-            if (!more || target == val) return i;
-            more = true;
-            let i = i / 2 * 3;
-            let target = array[Math.floor(i)];
-        } else if (target < val) {
-            if (more || target == val) return i;
-            more = false;
-            let i = i / 2;
-            let target = array[Math.floor(i)];
-        } else if (target == val) {
-            return i;
-        }
-    }
-}
-
 function default_spawn() {
-    balls = [new Ball(300, 500, 100, .5), new Ball(800, 600, 50, .1), new Ball(500, 1000, 150, 2), new Ball(1200, 300, 175, 3), new Ball(1400, 900, 75, .4)];
+    balls = [new Ball(300, 500, 50, .5), new Ball(800, 600, 50, .1), new Ball(500, 1000, 150, 2), new Ball(1200, 300, 175, 3), new Ball(1400, 900, 75, .4), new Ball(1850, 1300, 200, 2), new Ball(2000, 500, 25, .05), new Ball(1050, 1225, 50, .5), new Ball(2250, 1000, 100, 1.5), new Ball(1650, 600, 75, .4), new Ball(2500, 125, 400, 10)];
 }
 
 function random_spawn(amount) {
@@ -35,4 +12,11 @@ function random_spawn(amount) {
         balls.push(new Ball(position.x, position.y, radius, mass));
         balls[balls.length - 1].elasticity = Math.floor(elasticity * 100) / 100;
     }
+}
+
+function surround_walls() {
+    walls.push(new Wall(0, 0, 0, canvas.height));
+    walls.push(new Wall(0, canvas.height, canvas.width, canvas.height));
+    walls.push(new Wall(canvas.width, canvas.height, canvas.width, 0));
+    walls.push(new Wall(canvas.width, 0, 0, 0));
 }

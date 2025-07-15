@@ -35,6 +35,14 @@ class Vector {
         return new Vector(this.x / this.mag(), this.y / this.mag());
     }
 
+    draw(x, y, scale, color = "black") {
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x + this.x * scale, y + this.y * scale);
+        c.strokeStyle = color;
+        c.stroke();
+    }
+
     static dot(v1, v2) {
         return v1.x * v2.x + v1.y * v2.y;
     }
