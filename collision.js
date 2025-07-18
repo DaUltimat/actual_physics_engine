@@ -54,7 +54,6 @@ function closest_point_bw(b1, w1) {
 function detect_collision_bw(b1, w1) {
     let b_to_closest = closest_point_bw(b1, w1).sub(b1.pos);
     if(b_to_closest.mag() <= b1.radius) {
-        console.log("Collision!");
         return true;
     }
 }

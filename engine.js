@@ -17,12 +17,18 @@ function loop() {
         for (var j = 0; j < balls.length; j++) {
             if (j != i) {
                 let next = balls[j];
-                collision_bb(ball, next);
+                if (detect_collision_bb(ball, next)) {
+                    penetration_collision_bb(ball, next);
+                    resolve_collision_bb(ball, next);
+                };
             }
         }
 
         for (var k = 0; k < walls.length; k++) {
-            collision_bw(balls[i], walls[k]);
+            if (detect_collision_bw(ball, walls[k])) {
+                penetration_collision_bw(ball, walls[k]);
+                resolve_collision_bw(ball, walls[k]);
+            }
         }
     }
 
