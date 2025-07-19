@@ -17,7 +17,7 @@ class Ball {
     }
 
     update() {
-        register(this);
+        register_b(this);
         this.update_pos();
     }
 

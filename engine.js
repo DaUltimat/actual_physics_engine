@@ -6,10 +6,15 @@ let walls = [new Wall(500, 300, 700, 600)];
 surround_walls();
 
 const friction = .99;
+const rotation_friction = .96;
 
 function loop() {
     requestAnimationFrame(loop);
     c.clearRect(0, 0, canvas.width, canvas.height);
+
+    // console.log(walls[0].keys);
+    register_w(walls[0]);
+
     for (var i = 0; i < balls.length; i++) {
         let ball = balls[i];
         ball.update();
@@ -33,6 +38,7 @@ function loop() {
     }
 
     for (var i = 0; i < walls.length; i++) {
+        walls[i].update();
         walls[i].draw();
     }
 
@@ -41,4 +47,5 @@ function loop() {
 
 loop();
 
+listen(walls[0]);
 listen(balls[0]);

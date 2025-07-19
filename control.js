@@ -1,4 +1,4 @@
-function register(ball) {
+function register_b(ball) {
     if(ball.keys.w) {
         ball.acc.y = -ball.acceleration;
     }
@@ -20,16 +20,25 @@ function register(ball) {
     }
 }
 
-function listen(ball) {
+function register_w(wall) {
+    if(wall.keys.a) {
+        wall.angular_vel = -0.05;
+    }
+    if(wall.keys.d) {
+        wall.angular_vel = 0.05;
+    }
+}
+
+function listen(object) {
     addEventListener("keydown", (e)=>{
-        if(ball.keys[e.key] == false) {
-            ball.keys[e.key] = true;
+        if(object.keys[e.key] == false) {
+            object.keys[e.key] = true;
         }
     });
 
     addEventListener("keyup", (e)=>{
-        if(ball.keys[e.key] == true) {
-            ball.keys[e.key] = false;
+        if(object.keys[e.key] == true) {
+            object.keys[e.key] = false;
         }
     });
 }
