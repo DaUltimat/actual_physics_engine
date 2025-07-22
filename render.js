@@ -18,3 +18,14 @@ render.wall = (wall) => {
     c.strokeStyle = wall.color ? wall.color : "black";
     c.stroke();
 }
+
+render.capsule = (capsule) => {
+    c.beginPath();
+    c.arc(capsule.start.x, capsule.start.y, capsule.radius, capsule.ref_angle + capsule.angle + Math.PI / 2, capsule.ref_angle + capsule.angle + 3 * Math.PI / 2);
+    c.arc(capsule.end.x, capsule.end.y, capsule.radius, capsule.ref_angle + capsule.angle - Math.PI / 2, capsule.ref_angle + capsule.angle + Math.PI / 2);
+    c.closePath();
+    c.strokeStyle = "black";
+    c.stroke();
+    c.fillStyle = "green";
+    c.fill();
+}

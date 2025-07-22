@@ -20,6 +20,26 @@ function register_b(ball) {
     }
 }
 
+function register_c(capsule) {
+    if(capsule.keys.w) {
+        capsule.acc = capsule.dir.multi_one(-capsule.acceleration);
+    }
+    if(capsule.keys.s) {
+        capsule.acc = capsule.dir.multi_one(capsule.acceleration);
+    }
+
+    if(!capsule.keys.w && !capsule.keys.s) {
+        capsule.acc = new Vector(0, 0);
+    }
+
+    if(capsule.keys.a) {
+        capsule.angular_vel = -0.05;
+    }
+    if(capsule.keys.d) {
+        capsule.angular_vel = 0.05;
+    }
+}
+
 function register_w(wall) {
     if(wall.keys.a) {
         wall.angular_vel = -0.05;
