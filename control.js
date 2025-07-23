@@ -33,19 +33,19 @@ function register_c(capsule) {
     }
 
     if(capsule.keys.a) {
-        capsule.angular_vel = -0.05;
+        capsule.angular_vel = -0.025;
     }
     if(capsule.keys.d) {
-        capsule.angular_vel = 0.05;
+        capsule.angular_vel = 0.025;
     }
 }
 
 function register_w(wall) {
     if(wall.keys.a) {
-        wall.angular_vel = -0.05;
+        wall.angular_vel = -0.025;
     }
     if(wall.keys.d) {
-        wall.angular_vel = 0.05;
+        wall.angular_vel = 0.025;
     }
 }
 

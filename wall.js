@@ -2,6 +2,7 @@ class Wall {
     constructor(x1, y1, x2, y2) {
         this.start = new Vector(x1, y1);
         this.end = new Vector(x2, y2);
+        this.dir = this.end.sub(this.start).unit();
         this.center = this.start.add(this.end).multi_one(0.5);
         this.length = this.end.sub(this.start).mag();
         this.ref_start = new Vector(x1, y1)
@@ -26,9 +27,5 @@ class Wall {
 
     draw() {
         render.wall(this);
-    }
-
-    unit() {
-        return this.end.sub(this.start).unit();
     }
 }

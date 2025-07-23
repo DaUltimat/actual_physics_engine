@@ -5,7 +5,7 @@ balls[0].color = "blue";
 let walls = [new Wall(500, 300, 700, 600)];
 surround_walls();
 
-let capsules = [new Capsule(500, 200, 300, 600, 100)];
+let capsules = [new Capsule(500, 200, 300, 600, 100), new Capsule(2300, 100, 2400, 1000, 50)];
 
 const friction = .99;
 const rotation_friction = .96;
@@ -52,10 +52,12 @@ function loop() {
         capsule.update();
         capsule.draw();
     }
+
+    closest_point_btw_LS(capsules[1], capsules[0]);
 }
 
 loop();
 
 listen(capsules[0]);
-listen(walls[0]);
+// listen(walls[0]);
 listen(balls[0]);
