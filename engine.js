@@ -3,9 +3,9 @@ default_spawn();
 balls[0].color = "blue";
 
 let walls = [new Wall(500, 300, 700, 600)];
-// surround_walls();
+surround_walls();
 
-let capsules = [new Capsule(500, 200, 300, 600, 100), new Capsule(2300, 100, 2400, 1000, 50)];
+let capsules = [new Capsule(500, 200, 300, 600, 100, 5), new Capsule(2300, 100, 2400, 1000, 50, 2)];
 
 const friction = .99;
 const rotation_friction = .96;
@@ -48,13 +48,23 @@ function loop() {
 
     for (var i = 0; i < capsules.length; i++) {
         let capsule = capsules[i];
-
         capsule.update();
-        capsule.draw();
+
+        for (var j = 0; j < capsules.length; j++) {
+            if (j != i) {
+                let next = capsules[j];
+                if (detect_collision_cc(capsule, next)) {
+                    penetration_collision_cc(capsule, next);
+                    resolve_collision_cc(capsule, next);
+                };
+            }
+        }
     }
 
+    capsules.forEach(capsule => { capsule.draw() });
+
     // closest_point_btw_LS(capsules[1], capsules[0]);
-    penetration_collision_cc(capsules[1], capsules[0]);
+    // penetration_collision_cc(capsules[1], capsules[0]);
 }
 
 loop();
@@ -62,12 +72,3 @@ loop();
 listen(capsules[0]);
 listen(balls[0]);
 // listen(walls[0]);
-
-
-
-// AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHHHHHHHHHHHHHHHHHHHHHH
-// AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-// AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-// When you get back home, I SWEAR ON GOD, inside the wall.js document
-// ON LINE    23    PLEASE add a line:
-// this.dir = new_direction;

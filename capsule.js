@@ -1,14 +1,22 @@
 class Capsule {
-    constructor(x1, y1, x2, y2, radius) {
+    constructor(x1, y1, x2, y2, radius, mass) {
         this.start = new Vector(x1, y1);
         this.end = new Vector(x2, y2);
+
         this.radius = radius;
+
         this.acceleration = .1;
         this.acc = new Vector(0,0);
         this.vel = new Vector(0,0);
         this.pos = this.start.add(this.end).multi_one(0.5);
+
+        this.mass = mass;
+        this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
+        this.elasticity = 1;
+
         this.angle = 0;
         this.angular_vel = 0;
+
         this.length = this.end.sub(this.start).mag();
         this.dir = this.end.sub(this.start).unit();
         this.ref_dir = this.end.sub(this.start).unit();

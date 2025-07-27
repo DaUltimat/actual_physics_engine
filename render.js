@@ -26,6 +26,6 @@ render.capsule = (capsule) => {
     c.closePath();
     c.strokeStyle = "black";
     c.stroke();
-    c.fillStyle = "green";
-    c.fill();
+    // c.fillStyle = "green";
+    // c.fill();
 }

@@ -37,12 +37,12 @@ function resolve_collision_bb(b1, b2) {
 
 function closest_point_on_LS(p, w1) {
     let b_to_w_start = w1.start.sub(p);
-    if(Vector.dot(w1.dir, b_to_w_start) > 0) {
+    if (Vector.dot(w1.dir, b_to_w_start) > 0) {
         return w1.start;
     }
 
     let b_to_w_end = p.sub(w1.end);
-    if(Vector.dot(w1.dir, b_to_w_end) > 0) {
+    if (Vector.dot(w1.dir, b_to_w_end) > 0) {
         return w1.end;
     }
 
@@ -51,21 +51,21 @@ function closest_point_on_LS(p, w1) {
     return w1.start.sub(closest_vec);
 }
 
-function closest_point_btw_LS(c1, c2){
+function closest_point_btw_LS(c1, c2) {
     let shortest_dist = closest_point_on_LS(c1.start, c2).sub(c1.start).mag();
     let closest_points = [c1.start, closest_point_on_LS(c1.start, c2)];
-    
-    if(closest_point_on_LS(c1.end, c2).sub(c1.end).mag() < shortest_dist){
+
+    if (closest_point_on_LS(c1.end, c2).sub(c1.end).mag() < shortest_dist) {
         shortest_dist = closest_point_on_LS(c1.end, c2).sub(c1.end).mag();
         closest_points = [c1.end, closest_point_on_LS(c1.end, c2)];
     }
 
-    if(closest_point_on_LS(c2.start, c1).sub(c2.start).mag() < shortest_dist){
+    if (closest_point_on_LS(c2.start, c1).sub(c2.start).mag() < shortest_dist) {
         shortest_dist = closest_point_on_LS(c2.start, c1).sub(c2.start).mag();
         closest_points = [closest_point_on_LS(c2.start, c1), c2.start];
     }
 
-    if(closest_point_on_LS(c2.end, c1).sub(c2.end).mag() < shortest_dist){
+    if (closest_point_on_LS(c2.end, c1).sub(c2.end).mag() < shortest_dist) {
         shortest_dist = closest_point_on_LS(c2.end, c1).sub(c2.end).mag();
         closest_points = [closest_point_on_LS(c2.end, c1), c2.end];
     }
@@ -87,7 +87,7 @@ function closest_point_btw_LS(c1, c2){
 
 function detect_collision_bw(b1, w1) {
     let b_to_closest = closest_point_on_LS(b1.pos, w1).sub(b1.pos);
-    if(b_to_closest.mag() <= b1.radius) {
+    if (b_to_closest.mag() <= b1.radius) {
         return true;
     }
 }
@@ -105,14 +105,43 @@ function resolve_collision_bw(b1, w1) {
     b1.vel = b1.vel.add(normal.multi_one(-vsep_dif));
 }
 
-function penetration_collision_cc(c1, c2) {
+function detect_collision_cc(c1, c2) {
     let balls = closest_point_btw_LS(c1, c2);
     let dist = balls[0].sub(balls[1]).mag();
     let radius_sum = c1.radius + c2.radius;
 
     if (dist <= radius_sum) {
+        console.log("COLLISION");
         return true;
     } else {
         return false
     };
+}
+
+function penetration_collision_cc(c1, c2) {
+    let closest_points = closest_point_btw_LS(c1, c2);
+    let dist_vec = closest_points[0].sub(closest_points[1]);
+    let dist = dist_vec.mag();
+    let radius_sum = c1.radius + c2.radius;
+
+    let depth = radius_sum - dist;
+
+    let resolution = dist_vec.unit().multi_one(depth / 2);
+    c1.pos = c1.pos.add(resolution);
+    c2.pos = c2.pos.add(resolution.multi_one(-1));
+}
+
+function resolve_collision_cc(c1, c2) {
+    let closest_points = closest_point_btw_LS(c1, c2);
+    let normal = closest_points[0].sub(closest_points[1]).unit();
+    let rel_vel = c1.vel.sub(c2.vel);
+    let sep_vel = Vector.dot(rel_vel, normal);
+    let new_sep_vel = -sep_vel * Math.min(c1.elasticity, c2.elasticity);
+
+    let vsep_dif = new_sep_vel - sep_vel;
+    let impulse = vsep_dif / (c1.inv_mass + c2.inv_mass);
+    let imp_vec = normal.multi_one(impulse);
+
+    c1.vel = c1.vel.add(imp_vec.multi_one(c1.inv_mass));
+    c2.vel = c2.vel.add(imp_vec.multi_one(-c2.inv_mass));
 }
