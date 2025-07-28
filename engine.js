@@ -5,7 +5,7 @@ balls[0].color = "blue";
 let walls = [new Wall(500, 300, 700, 600)];
 surround_walls();
 
-let capsules = [new Capsule(500, 200, 300, 600, 100, 5), new Capsule(2300, 100, 2400, 1000, 50, 2)];
+let capsules = [new Capsule(500, 200, 300, 600, 100, 5), new Capsule(2300, 500, 2400, 1400, 50, 2)];
 
 const friction = .99;
 const rotation_friction = .96;

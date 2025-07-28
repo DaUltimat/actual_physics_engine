@@ -134,14 +134,30 @@ function penetration_collision_cc(c1, c2) {
 function resolve_collision_cc(c1, c2) {
     let closest_points = closest_point_btw_LS(c1, c2);
     let normal = closest_points[0].sub(closest_points[1]).unit();
-    let rel_vel = c1.vel.sub(c2.vel);
+
+    let coll_arm1 = closest_points[0].sub(c1.pos).add(normal.multi_one(c1.radius));
+    let rot_vel1 = new Vector(-c1.angular_vel * coll_arm1.y, c1.angular_vel * coll_arm1.x);
+    let clos_vel1 = c1.vel.add(rot_vel1);
+    let coll_arm2 = closest_points[1].sub(c2.pos).add(normal.multi_one(c2.radius));
+    let rot_vel2 = new Vector(-c2.angular_vel * coll_arm2.y, c2.angular_vel * coll_arm2.x);
+    let clos_vel2 = c2.vel.add(rot_vel2);
+
+    let imp_aug1 = Vector.cross(coll_arm1, normal);
+    imp_aug1 = imp_aug1 * c1.inv_inertia * imp_aug1;
+    let imp_aug2 = Vector.cross(coll_arm2, normal);
+    imp_aug2 = imp_aug2 * c2.inv_inertia * imp_aug2;
+
+    let rel_vel = clos_vel1.sub(clos_vel2);
     let sep_vel = Vector.dot(rel_vel, normal);
     let new_sep_vel = -sep_vel * Math.min(c1.elasticity, c2.elasticity);
-
     let vsep_dif = new_sep_vel - sep_vel;
-    let impulse = vsep_dif / (c1.inv_mass + c2.inv_mass);
+    
+    let impulse = vsep_dif / (c1.inv_mass + c2.inv_mass + imp_aug1 + imp_aug2);
     let imp_vec = normal.multi_one(impulse);
 
     c1.vel = c1.vel.add(imp_vec.multi_one(c1.inv_mass));
     c2.vel = c2.vel.add(imp_vec.multi_one(-c2.inv_mass));
+
+    c1.angular_vel += c1.inv_inertia * Vector.cross(coll_arm1, imp_vec);
+    c2.angular_vel -= c2.inv_inertia * Vector.cross(coll_arm2, imp_vec);
 }
