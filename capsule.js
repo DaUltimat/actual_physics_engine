@@ -10,10 +10,6 @@ class Capsule {
         this.vel = new Vector(0,0);
         this.pos = this.start.add(this.end).multi_one(0.5);
 
-        this.mass = mass;
-        this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
-        this.elasticity = 1;
-
         this.angle = 0;
         this.angular_vel = 0;
 
@@ -24,6 +20,12 @@ class Capsule {
         if(Vector.cross(this.ref_dir, new Vector(1, 0)) > 0) {
             this.ref_angle *= -1;
         }
+
+        this.mass = mass;
+        this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
+        this.inertia = this.mass * (this.radius**2 + (this.length+2*this.radius)**2) / 12;
+        this.inv_inertia = this.mass === 0 ? 0 : 1 / this.inertia;
+        this.elasticity = 1;
 
         this.keys = { w: false, a: false, s: false, d: false, ArrowLeft: false, ArrowRight: false };
     }

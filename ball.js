@@ -1,5 +1,6 @@
 class Ball {
     constructor(x, y, radius, mass, color = "red") {
+        this.acceleration = .1;
         this.pos = new Vector(x, y);
         this.acc = new Vector(0, 0);
         this.vel = new Vector(0, 0);
@@ -8,8 +9,6 @@ class Ball {
         this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
         this.elasticity = .25;
         this.radius = radius;
-
-        this.acceleration = .1;
 
         this.color = color;
 
