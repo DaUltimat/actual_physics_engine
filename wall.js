@@ -11,8 +11,6 @@ class Wall {
         this.angular_vel = 0;
         this.angle = 0;
 
-        console.log(this.ref_unit);
-
         this.keys = { w: false, a: false, s: false, d: false };
     }
 
