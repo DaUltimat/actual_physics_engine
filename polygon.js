@@ -17,6 +17,8 @@ class Polygon {
         this.angular_vel = 0;
 
         this.keys = { w: false, a: false, s: false, d: false };
+
+        this.#setup();
     }
 
     return_verticies() {
@@ -81,15 +83,19 @@ class Polygon {
         this.return_walls().map((wall) => {
             const cross = Vector.cross(wall.start, wall.end);
             let addative = wall.start.add(wall.end).multi_one(cross);
-            offset.add(addative);
+            offset = offset.add(addative);
             area += cross;
         });
 
         area *= 0.5;
-        offset.add(new Vector(area * 6, area * 6));
+        offset = offset.multi_one(-(1 / (6 * area)));
         return offset;
     }
 
+    align_to_com() {
+        let offset = this.return_offset();
+        this.ref_verticies.map((vert, i) => {this.ref_verticies[i] = vert.add(offset)});
+    }
 
     update() {
         this.acc = this.acc.unit().multi_one(this.acceleration);
@@ -101,5 +107,10 @@ class Polygon {
         this.angle += this.angular_vel;
 
         this.verticies = this.return_verticies();
+    }
+
+    #setup() {
+        this.align_to_com();
+        this.inertia = this.return_inertia();
     }
 }

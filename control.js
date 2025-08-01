@@ -40,15 +40,6 @@ function register_c(capsule) {
     }
 }
 
-function register_w(wall) {
-    if(wall.keys.a) {
-        wall.angular_vel = -0.025;
-    }
-    if(wall.keys.d) {
-        wall.angular_vel = 0.025;
-    }
-}
-
 function listen(object) {
     addEventListener("keydown", (e)=>{
         if(object.keys[e.key] == false) {

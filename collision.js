@@ -113,9 +113,7 @@ function detect_collision_cc(c1, c2) {
     if (dist <= radius_sum) {
         console.log("COLLISION");
         return true;
-    } else {
-        return false
-    };
+    } else return false;
 }
 
 function penetration_collision_cc(c1, c2) {

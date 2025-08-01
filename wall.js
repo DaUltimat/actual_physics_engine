@@ -10,18 +10,6 @@ class Wall {
         this.ref_unit = this.end.sub(this.start).unit();
         this.angular_vel = 0;
         this.angle = 0;
-
-        this.keys = { w: false, a: false, s: false, d: false };
-    }
-
-    update() {
-        this.angle += this.angular_vel;
-        this.angular_vel *= rotation_friction;
-        let rt_mat = rt_matrix(this.angle);
-        let new_direction = rt_mat.multi_vec(this.ref_unit);
-        this.dir = new_direction;
-        this.start = this.center.add(new_direction.multi_one(-this.length / 2));
-        this.end = this.center.add(new_direction.multi_one(this.length / 2));
     }
 
     draw() {

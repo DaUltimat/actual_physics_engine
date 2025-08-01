@@ -23,11 +23,7 @@ class Capsule {
 
         this.mass = mass;
         this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
-<<<<<<< HEAD
         this.inertia = this.mass * (this.radius ** 2 + (this.length + 2 * this.radius) ** 2) / 12;
-=======
-        this.inertia = this.mass * (this.radius**2 + (this.length+2*this.radius)**2) / 12;
->>>>>>> d617ca473ef448d92195ffe622dc1343cc7ac312
         this.inv_inertia = this.mass === 0 ? 0 : 1 / this.inertia;
         this.elasticity = 1;
 

@@ -14,9 +14,6 @@ function loop() {
     requestAnimationFrame(loop);
     c.clearRect(0, 0, canvas.width, canvas.height);
 
-    // console.log(walls[0].keys);
-    register_w(walls[0]);
-
     for (var i = 0; i < balls.length; i++) {
         let ball = balls[i];
         ball.update();
@@ -40,7 +37,6 @@ function loop() {
     }
 
     for (var i = 0; i < walls.length; i++) {
-        walls[i].update();
         walls[i].draw();
     }
 
@@ -62,13 +58,9 @@ function loop() {
     }
 
     capsules.forEach(capsule => { capsule.draw() });
-
-    // closest_point_btw_LS(capsules[1], capsules[0]);
-    // penetration_collision_cc(capsules[1], capsules[0]);
 }
 
 loop();
 
 listen(capsules[0]);
 listen(balls[0]);
-// listen(walls[0]);
