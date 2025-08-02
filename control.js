@@ -40,6 +40,28 @@ function register_c(capsule) {
     }
 }
 
+function register_p(polygon) {
+    let rot_mat = rt_matrix(polygon.angle);
+    let dir = rot_mat.multi_vec(new Vector(0, 1));
+    if(polygon.keys.w) {
+        polygon.acc = dir.multi_one(-polygon.acceleration);
+    }
+    if(polygon.keys.s) {
+        polygon.acc = dir.multi_one(polygon.acceleration);
+    }
+
+    if(!polygon.keys.w && !polygon.keys.s) {
+        polygon.acc = new Vector(0, 0);
+    }
+
+    if(polygon.keys.a) {
+        polygon.angular_vel = -0.025;
+    }
+    if(polygon.keys.d) {
+        polygon.angular_vel = 0.025;
+    }
+}
+
 function listen(object) {
     addEventListener("keydown", (e)=>{
         if(object.keys[e.key] == false) {

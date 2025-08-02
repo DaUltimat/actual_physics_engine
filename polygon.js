@@ -13,7 +13,7 @@ class Polygon {
         this.elasticity = 1;
         this.planar = planar;
 
-        this.angle = 0;
+        this.angle = 0
         this.angular_vel = 0;
 
         this.keys = { w: false, a: false, s: false, d: false };
@@ -58,7 +58,6 @@ class Polygon {
 
         this.return_walls().map((wall) => {
             const cross = Vector.cross(wall.start, wall.end);
-            console.log(cross);
 
             const dot = (
                 wall.start.x * wall.start.x + wall.start.x * wall.end.x + wall.end.x * wall.end.x +
@@ -109,8 +108,13 @@ class Polygon {
         this.verticies = this.return_verticies();
     }
 
+    draw() {
+        render.polygon(this);
+    }
+
     #setup() {
         this.align_to_com();
         this.inertia = this.return_inertia();
+        this.verticies = this.return_verticies();
     }
 }

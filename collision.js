@@ -159,3 +159,46 @@ function resolve_collision_cc(c1, c2) {
     c1.angular_vel += c1.inv_inertia * Vector.cross(coll_arm1, imp_vec);
     c2.angular_vel -= c2.inv_inertia * Vector.cross(coll_arm2, imp_vec);
 }
+
+function get_axes_sat(poly) {
+    let axes = [];
+    poly.return_walls().forEach(wall => {
+        let normal = wall.end.sub(wall.start).normal();
+        axes.push(normal);
+    });
+    return axes;
+}
+
+function project_poly_onto_axis(axis, poly) {
+    let min = Vector.dot(axis, poly.verticies[0]);
+    let max = min;
+    for(let i = 1; i < poly.verticies.length; i += 1) {
+        let vert = poly.verticies[i];
+        let projection = Vector.dot(axis, vert);
+        
+        if(projection < min) min = projection;
+        if(projection > max) max = projection;
+    }
+    return { min, max };
+}
+
+function detect_collision_pp_sat(poly1, poly2) {
+    let poly1_axes = get_axes_sat(poly1);
+    let poly2_axes = get_axes_sat(poly2);
+
+    for(var i = 0; i < poly1_axes.length; i += 1) {
+        let projection1 = project_poly_onto_axis(poly1_axes[i], poly1);
+        let projection2 = project_poly_onto_axis(poly1_axes[i], poly2);
+        let overlap = Math.min(projection1.max, projection2.max) - Math.max(projection1.min, projection2.min);
+        if(overlap < 0) return false;
+    }
+
+    for(var j = 0; j < poly2_axes.length; j += 1) {
+        let projection1 = project_poly_onto_axis(poly2_axes[j], poly1);
+        let projection2 = project_poly_onto_axis(poly2_axes[j], poly2);
+        let overlap = Math.min(projection1.max, projection2.max) - Math.max(projection1.min, projection2.min);
+        if(overlap < 0) return false;
+    }
+
+    return true;
+}

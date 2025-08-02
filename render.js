@@ -29,3 +29,17 @@ render.capsule = (capsule) => {
     // c.fillStyle = "green";
     // c.fill();
 }
+
+render.polygon = (polygon) => {
+    c.beginPath();
+    c.moveTo(polygon.verticies[0].x, polygon.verticies[0].y);
+    for(var i = 1; i < polygon.verticies.length; i += 1) {
+        let vertex = polygon.verticies[i];
+        c.lineTo(vertex.x, vertex.y);
+    }
+    c.closePath();
+    c.strokeStyle = "black";
+    c.stroke();
+    // c.fillStyle = "red";
+    // c.fill();
+}
