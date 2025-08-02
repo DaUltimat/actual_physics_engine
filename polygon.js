@@ -93,7 +93,7 @@ class Polygon {
 
     align_to_com() {
         let offset = this.return_offset();
-        this.ref_verticies.map((vert, i) => {this.ref_verticies[i] = vert.add(offset)});
+        this.ref_verticies.map((vert, i) => { this.ref_verticies[i] = vert.add(offset) });
     }
 
     update() {
