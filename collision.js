@@ -238,7 +238,47 @@ function detect_collision_pp_sat(poly1, poly2) {
     }
 
     let contact_vertex = project_poly_onto_axis(smallest_overlap.dir, vertex_object).collision_vert;
-    smallest_overlap.dir.draw(contact_vertex.x, contact_vertex.y, smallest_overlap.length, "red");
+    // smallest_overlap.dir.draw(contact_vertex.x, contact_vertex.y, smallest_overlap.length, "red");
 
-    return true;
+    let offset_poly1 = smallest_overlap.dir.unit().multi_one(smallest_overlap.length / 2);
+    offset_poly1 = vertex_object === poly1 ? offset_poly1 : offset_poly1.multi_one(-1);
+
+    poly1.pos = poly1.pos.add(offset_poly1);
+    poly2.pos = poly2.pos.add(offset_poly1.multi_one(-1));
+
+    let inverted_vertex_object = vertex_object == poly1 ? poly2 : poly1;
+    
+    let normal = smallest_overlap.dir.unit();
+
+    let coll_arm1 = contact_vertex.sub(vertex_object.pos);
+    coll_arm1.draw(vertex_object.pos.x, vertex_object.pos.y, 1, "red");
+    let rot_vel1 = new Vector(-vertex_object.angular_vel * coll_arm1.y, vertex_object.angular_vel * coll_arm1.x);
+    let clos_vel1 = vertex_object.vel.add(rot_vel1);
+    let coll_arm2 = contact_vertex.sub(inverted_vertex_object.pos);
+    coll_arm2.draw(inverted_vertex_object.pos.x, inverted_vertex_object.pos.y, 1, "red");
+    let rot_vel2 = new Vector(-inverted_vertex_object.angular_vel * coll_arm2.y, inverted_vertex_object.angular_vel * coll_arm2.x);
+    let clos_vel2 = inverted_vertex_object.vel.add(rot_vel2);
+
+    let imp_aug1 = Vector.cross(coll_arm1, normal);
+    imp_aug1 = imp_aug1 * vertex_object.inv_inertia * imp_aug1;
+    let imp_aug2 = Vector.cross(coll_arm2, normal);
+    imp_aug2 = imp_aug2 * inverted_vertex_object.inv_inertia * imp_aug2;
+
+    let rel_vel = clos_vel1.sub(clos_vel2);
+    let sep_vel = Vector.dot(rel_vel, normal);
+    let new_sep_vel = -sep_vel * Math.min(vertex_object.elasticity, inverted_vertex_object.elasticity);
+    let vsep_dif = new_sep_vel - sep_vel;
+
+    let impulse = vsep_dif / (vertex_object.inv_mass + inverted_vertex_object.inv_mass + imp_aug1 + imp_aug2);
+    let imp_vec = normal.multi_one(impulse);
+
+    vertex_object.vel = vertex_object.vel.add(imp_vec.multi_one(vertex_object.inv_mass));
+    inverted_vertex_object.vel = inverted_vertex_object.vel.add(imp_vec.multi_one(-inverted_vertex_object.inv_mass));
+
+    vertex_object.angular_vel += vertex_object.inv_inertia * Vector.cross(coll_arm1, imp_vec);
+    inverted_vertex_object.angular_vel -= inverted_vertex_object.inv_inertia * Vector.cross(coll_arm2, imp_vec);
+
+
+
+    return { contact_vertex, smallest_overlap };
 }

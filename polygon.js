@@ -115,6 +115,7 @@ class Polygon {
     #setup() {
         this.align_to_com();
         this.inertia = this.return_inertia();
+        this.inv_inertia = this.mass === 0 ? 0 : 1 / this.inertia * 10;
         this.verticies = this.return_verticies();
     }
 }

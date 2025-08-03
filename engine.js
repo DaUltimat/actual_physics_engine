@@ -8,7 +8,7 @@ surround_walls();
 let capsules = [new Capsule(500, 200, 300, 600, 100, 5), new Capsule(2300, 500, 2400, 1400, 50, 2)];
 
 let polygons = [
-    new Polygon(500, 300, [new Vector(-100, -100), new Vector(-100, 100), new Vector(150, 100), new Vector(150, -100)], 5),
+    new Polygon(500, 300, [new Vector(-100, -100), new Vector(-100, 100), new Vector(450, 100), new Vector(450, -100)], 5),
     new Polygon(900, 1200, [new Vector(-120, -70), new Vector(-135, 100), new Vector(100, 110), new Vector(190, -160)], 3)
 ];
 
@@ -72,7 +72,7 @@ function loop() {
             if (j != i) {
                 let next = polygons[j];
                 if (detect_collision_pp_sat(polygon, next)) {
-                    console.log("FREEDOM");
+
                 };
             }
         }
