@@ -12,6 +12,8 @@ class Ball {
 
         this.color = color;
 
+        this.verticies = [];
+
         this.keys = { w: false, a: false, s: false, d: false };
     }
 

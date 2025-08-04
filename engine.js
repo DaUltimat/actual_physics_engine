@@ -62,7 +62,7 @@ function loop() {
         }
     }
 
-    for(var i = 0; i < polygons.length; i += 1) {
+    for (var i = 0; i < polygons.length; i += 1) {
         let polygon = polygons[i];
         register_p(polygon);
         polygon.update();
@@ -77,6 +77,8 @@ function loop() {
             }
         }
     }
+
+    console.log(detect_collision_pp_sat(polygons[1], balls[0]));
 
     capsules.forEach(capsule => { capsule.draw() });
 }

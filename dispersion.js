@@ -1,5 +1,5 @@
 function default_spawn() {
-    balls = [new Ball(300, 500, 50, .5), new Ball(800, 600, 50, .1), new Ball(500, 1000, 150, 2), new Ball(1200, 300, 175, 3), new Ball(1400, 900, 75, .4), new Ball(1850, 1300, 200, 2), new Ball(2000, 500, 25, .05), new Ball(1050, 1225, 50, .5), new Ball(2250, 1000, 100, 1.5), new Ball(1650, 600, 75, .4), new Ball(2500, 125, 400, 10)];
+    balls = [new Ball(300, 500, 100, 1), new Ball(800, 600, 50, .1), new Ball(500, 1000, 150, 2), new Ball(1200, 300, 175, 3), new Ball(1400, 900, 75, .4), new Ball(1850, 1300, 200, 2), new Ball(2000, 500, 25, .05), new Ball(1050, 1225, 50, .5), new Ball(2250, 1000, 100, 1.5), new Ball(1650, 600, 75, .4), new Ball(2500, 125, 400, 10)];
 }
 
 function random_spawn(amount) {

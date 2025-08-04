@@ -160,42 +160,101 @@ function resolve_collision_cc(c1, c2) {
     c2.angular_vel -= c2.inv_inertia * Vector.cross(coll_arm2, imp_vec);
 }
 
-function get_axes_sat(poly) {
+function get_axes_sat(object) {
     let axes = [];
-    poly.return_walls().forEach(wall => {
+    object.return_walls().forEach(wall => {
         let normal = wall.end.sub(wall.start).normal();
         axes.push(normal);
     });
     return axes;
 }
 
-function project_poly_onto_axis(axis, poly) {
-    let min = Vector.dot(axis, poly.verticies[0]);
+function get_all_axes_sat(object1, object2) {
+    let axes = [];
+    if (object1 instanceof Polygon && object2 instanceof Polygon) {
+        (object1.return_walls().concat(object2.return_walls())).forEach(wall => {
+            let normal = wall.end.sub(wall.start).normal();
+            axes.push(normal);
+        });
+    }
+    if (object1 instanceof Ball) {
+        axes.push(closest_vertex_to_point(object2, object1.pos).sub(object1.pos).unit());
+        if (object2 instanceof Polygon) {
+            object2.return_walls().forEach(wall => {
+                let normal = wall.end.sub(wall.start).normal();
+                axes.push(normal);
+            });
+        }
+    }
+    if (object2 instanceof Ball) {
+        axes.push(closest_vertex_to_point(object1, object2.pos).sub(object2.pos).unit());
+        if (object1 instanceof Polygon) {
+            object1.return_walls().forEach(wall => {
+                let normal = wall.end.sub(wall.start).normal();
+                axes.push(normal);
+            });
+        }
+    }
+    return axes;
+}
+
+function closest_vertex_to_point(object, point) {
+    let closest = { length: Infinity, vertex: 0 };
+    object.verticies.forEach((vertex, i) => {
+        let dist = vertex.sub(point).mag();
+        if (dist < closest.length) {
+            closest.length = dist;
+            closest.vertex = vertex;
+        }
+    });
+    return closest.vertex;
+}
+
+function first_shape_axes(object) {
+    if (object instanceof Ball) {
+        return 1
+    } else if (object instanceof Polygon) {
+        let length = object.planar ? object.verticies.length + 1 : object.verticies.length;
+        return length;
+    };
+}
+
+function set_ball_verticies_along_axis(object, axis) {
+    if (object instanceof Ball) {
+        object.verticies = [
+            object.pos.add(axis.unit().multi_one(-object.radius)),
+            object.pos.add(axis.unit().multi_one(object.radius))
+        ];
+    }
+}
+
+function project_object_onto_axis(axis, object) {
+    set_ball_verticies_along_axis(object, axis);
+    let min = Vector.dot(axis, object.verticies[0]);
     let max = min;
-    let collision_vert = poly.verticies[0];
-    for (let i = 1; i < poly.verticies.length; i += 1) {
-        let vert = poly.verticies[i];
+    let collision_vert = object.verticies[0];
+    for (let i = 1; i < object.verticies.length; i += 1) {
+        let vert = object.verticies[i];
         let projection = Vector.dot(axis, vert);
 
         if (projection < min) {
             min = projection;
-            collision_vert = poly.verticies[i];
+            collision_vert = object.verticies[i];
         };
         if (projection > max) max = projection;
     }
     return { min, max, collision_vert };
 }
 
-function detect_collision_pp_sat(poly1, poly2) {
+function detect_collision_pp_sat(object1, object2) {
     let smallest_overlap = { length: Infinity, dir: new Vector(0, 0) };
     let vertex_object;
 
-    let poly1_axes = get_axes_sat(poly1);
-    let poly2_axes = get_axes_sat(poly2);
+    let axes = get_all_axes_sat(object1, object2);
 
-    for (var i = 0; i < poly1_axes.length; i += 1) {
-        let projection1 = project_poly_onto_axis(poly1_axes[i], poly1);
-        let projection2 = project_poly_onto_axis(poly1_axes[i], poly2);
+    for (var i = 0; i < axes.length; i += 1) {
+        let projection1 = project_object_onto_axis(axes[i], object1);
+        let projection2 = project_object_onto_axis(axes[i], object2);
         let overlap = Math.min(projection1.max, projection2.max) - Math.max(projection1.min, projection2.min);
         if (overlap < 0) return false;
         if ((projection1.max > projection2.max && projection1.min < projection2.min) ||
@@ -205,80 +264,26 @@ function detect_collision_pp_sat(poly1, poly2) {
                 overlap += mins;
             } else {
                 overlap += maxs;
-                poly1_axes[i] = poly1_axes[i].multi_one(-1);
+                axes[i] = axes[i].multi_one(-1);
             }
         }
         if (overlap < smallest_overlap.length) {
             smallest_overlap.length = overlap;
-            vertex_object = poly2;
-            smallest_overlap.dir = projection1.max > projection2.max ? poly1_axes[i].multi_one(-1) : poly1_axes[i];
-        }
-    }
-
-    for (var j = 0; j < poly2_axes.length; j += 1) {
-        let projection1 = project_poly_onto_axis(poly2_axes[j], poly1);
-        let projection2 = project_poly_onto_axis(poly2_axes[j], poly2);
-        let overlap = Math.min(projection1.max, projection2.max) - Math.max(projection1.min, projection2.min);
-        if (overlap < 0) return false;
-        if ((projection1.max > projection2.max && projection1.min < projection2.min) ||
-            (projection1.max < projection2.max && projection1.min > projection2.min)) {
-            let mins = Math.abs(projection1.min - projection2.min), maxs = Math.abs(projection1.max - projection2.max);
-            if (mins < maxs) {
-                overlap += mins;
+            if (i < first_shape_axes(object1)) {
+                vertex_object = object2;
+                smallest_overlap.dir = projection1.max > projection2.max ? axes[i].multi_one(-1) : axes[i];
             } else {
-                overlap += maxs;
-                poly2_axes[j] = poly2_axes[j].multi_one(-1);
+                vertex_object = object1;
+                smallest_overlap.dir = projection1.max < projection2.max ? axes[i].multi_one(-1) : axes[i];
             }
-        }
-        if (overlap < smallest_overlap.length) {
-            smallest_overlap.length = overlap;
-            smallest_overlap.dir = projection1.max < projection2.max ? poly2_axes[j].multi_one(-1) : poly2_axes[j];
-            vertex_object = poly1;
         }
     }
 
-    let contact_vertex = project_poly_onto_axis(smallest_overlap.dir, vertex_object).collision_vert;
-    // smallest_overlap.dir.draw(contact_vertex.x, contact_vertex.y, smallest_overlap.length, "red");
+    let contact_vertex = project_object_onto_axis(smallest_overlap.dir, vertex_object).collision_vert;
+    smallest_overlap.dir.draw(contact_vertex.x, contact_vertex.y, smallest_overlap.length, "red");
 
-    let offset_poly1 = smallest_overlap.dir.unit().multi_one(smallest_overlap.length / 2);
-    offset_poly1 = vertex_object === poly1 ? offset_poly1 : offset_poly1.multi_one(-1);
-
-    poly1.pos = poly1.pos.add(offset_poly1);
-    poly2.pos = poly2.pos.add(offset_poly1.multi_one(-1));
-
-    let inverted_vertex_object = vertex_object == poly1 ? poly2 : poly1;
-    
-    let normal = smallest_overlap.dir.unit();
-
-    let coll_arm1 = contact_vertex.sub(vertex_object.pos);
-    coll_arm1.draw(vertex_object.pos.x, vertex_object.pos.y, 1, "red");
-    let rot_vel1 = new Vector(-vertex_object.angular_vel * coll_arm1.y, vertex_object.angular_vel * coll_arm1.x);
-    let clos_vel1 = vertex_object.vel.add(rot_vel1);
-    let coll_arm2 = contact_vertex.sub(inverted_vertex_object.pos);
-    coll_arm2.draw(inverted_vertex_object.pos.x, inverted_vertex_object.pos.y, 1, "red");
-    let rot_vel2 = new Vector(-inverted_vertex_object.angular_vel * coll_arm2.y, inverted_vertex_object.angular_vel * coll_arm2.x);
-    let clos_vel2 = inverted_vertex_object.vel.add(rot_vel2);
-
-    let imp_aug1 = Vector.cross(coll_arm1, normal);
-    imp_aug1 = imp_aug1 * vertex_object.inv_inertia * imp_aug1;
-    let imp_aug2 = Vector.cross(coll_arm2, normal);
-    imp_aug2 = imp_aug2 * inverted_vertex_object.inv_inertia * imp_aug2;
-
-    let rel_vel = clos_vel1.sub(clos_vel2);
-    let sep_vel = Vector.dot(rel_vel, normal);
-    let new_sep_vel = -sep_vel * Math.min(vertex_object.elasticity, inverted_vertex_object.elasticity);
-    let vsep_dif = new_sep_vel - sep_vel;
-
-    let impulse = vsep_dif / (vertex_object.inv_mass + inverted_vertex_object.inv_mass + imp_aug1 + imp_aug2);
-    let imp_vec = normal.multi_one(impulse);
-
-    vertex_object.vel = vertex_object.vel.add(imp_vec.multi_one(vertex_object.inv_mass));
-    inverted_vertex_object.vel = inverted_vertex_object.vel.add(imp_vec.multi_one(-inverted_vertex_object.inv_mass));
-
-    vertex_object.angular_vel += vertex_object.inv_inertia * Vector.cross(coll_arm1, imp_vec);
-    inverted_vertex_object.angular_vel -= inverted_vertex_object.inv_inertia * Vector.cross(coll_arm2, imp_vec);
-
-
+    let offset_object1 = smallest_overlap.dir.unit().multi_one(smallest_overlap.length / 2);
+    offset_object1 = vertex_object === object1 ? offset_object1 : offset_object1.multi_one(-1);
 
     return { contact_vertex, smallest_overlap };
 }
