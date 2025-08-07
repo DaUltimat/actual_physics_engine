@@ -36,38 +36,38 @@ function resolve_collision_bb(b1, b2) {
 }
 
 function closest_point_on_LS(p, w1) {
-    let b_to_w_start = w1.start.sub(p);
+    let b_to_w_start = w1.verticies[0].sub(p);
     if (Vector.dot(w1.dir, b_to_w_start) > 0) {
-        return w1.start;
+        return w1.verticies[0];
     }
 
-    let b_to_w_end = p.sub(w1.end);
+    let b_to_w_end = p.sub(w1.verticies[1]);
     if (Vector.dot(w1.dir, b_to_w_end) > 0) {
-        return w1.end;
+        return w1.verticies[1];
     }
 
     let closest_dist = Vector.dot(w1.dir, b_to_w_start);
     let closest_vec = w1.dir.multi_one(closest_dist);
-    return w1.start.sub(closest_vec);
+    return w1.verticies[0].sub(closest_vec);
 }
 
 function closest_point_btw_LS(c1, c2) {
-    let shortest_dist = closest_point_on_LS(c1.start, c2).sub(c1.start).mag();
-    let closest_points = [c1.start, closest_point_on_LS(c1.start, c2)];
+    let shortest_dist = closest_point_on_LS(c1.verticies[0], c2).sub(c1.verticies[0]).mag();
+    let closest_points = [c1.verticies[0], closest_point_on_LS(c1.verticies[0], c2)];
 
-    if (closest_point_on_LS(c1.end, c2).sub(c1.end).mag() < shortest_dist) {
-        shortest_dist = closest_point_on_LS(c1.end, c2).sub(c1.end).mag();
-        closest_points = [c1.end, closest_point_on_LS(c1.end, c2)];
+    if (closest_point_on_LS(c1.verticies[1], c2).sub(c1.verticies[1]).mag() < shortest_dist) {
+        shortest_dist = closest_point_on_LS(c1.verticies[1], c2).sub(c1.verticies[1]).mag();
+        closest_points = [c1.verticies[1], closest_point_on_LS(c1.verticies[1], c2)];
     }
 
-    if (closest_point_on_LS(c2.start, c1).sub(c2.start).mag() < shortest_dist) {
-        shortest_dist = closest_point_on_LS(c2.start, c1).sub(c2.start).mag();
-        closest_points = [closest_point_on_LS(c2.start, c1), c2.start];
+    if (closest_point_on_LS(c2.verticies[0], c1).sub(c2.verticies[0]).mag() < shortest_dist) {
+        shortest_dist = closest_point_on_LS(c2.verticies[0], c1).sub(c2.verticies[0]).mag();
+        closest_points = [closest_point_on_LS(c2.verticies[0], c1), c2.verticies[0]];
     }
 
-    if (closest_point_on_LS(c2.end, c1).sub(c2.end).mag() < shortest_dist) {
-        shortest_dist = closest_point_on_LS(c2.end, c1).sub(c2.end).mag();
-        closest_points = [closest_point_on_LS(c2.end, c1), c2.end];
+    if (closest_point_on_LS(c2.verticies[1], c1).sub(c2.verticies[1]).mag() < shortest_dist) {
+        shortest_dist = closest_point_on_LS(c2.verticies[1], c1).sub(c2.verticies[1]).mag();
+        closest_points = [closest_point_on_LS(c2.verticies[1], c1), c2.verticies[1]];
     }
 
     // c.strokeStyle = "red";
@@ -162,8 +162,8 @@ function resolve_collision_cc(c1, c2) {
 
 function get_axes_sat(object) {
     let axes = [];
-    object.return_walls().forEach(wall => {
-        let normal = wall.end.sub(wall.start).normal();
+    object.return_lines().forEach(line => {
+        let normal = line.verticies[1].sub(line.verticies[0]).normal();
         axes.push(normal);
     });
     return axes;
@@ -172,28 +172,58 @@ function get_axes_sat(object) {
 function get_all_axes_sat(object1, object2) {
     let axes = [];
     if (object1 instanceof Polygon && object2 instanceof Polygon) {
-        (object1.return_walls().concat(object2.return_walls())).forEach(wall => {
-            let normal = wall.end.sub(wall.start).normal();
+        (object1.return_lines().concat(object2.return_lines())).forEach(line => {
+            let normal = line.verticies[1].sub(line.verticies[0]).normal();
             axes.push(normal);
         });
+        return axes;
     }
-    if (object1 instanceof Ball) {
+    if(object1 instanceof Circle && object2 instanceof Circle){
+        axes.push(object2.pos.sub(object1.pos).unit());
+        return axes;
+    }
+    if(object1 instanceof Box && object2 instanceof Box) {
+        let rot_mat1 = rt_matrix(object1.angle);
+        let dir1 = rot_mat1.multi_vec(new Vector(0, 1));
+        let rot_mat2 = rt_matrix(object1.angle);
+        let dir2 = rot_mat2.multi_vec(new Vector(0, 1));
+        axes.push(dir1);
+        axes.push(dir1.normal());
+        axes.push(dir2);
+        axes.push(dir2.normal());
+        return axes;
+    }
+    
+    if (object1 instanceof Circle) {
         axes.push(closest_vertex_to_point(object2, object1.pos).sub(object1.pos).unit());
         if (object2 instanceof Polygon) {
-            object2.return_walls().forEach(wall => {
-                let normal = wall.end.sub(wall.start).normal();
+            object2.return_lines().forEach(line => {
+                let normal = line.verticies[1].sub(line.verticies[0]).normal();
                 axes.push(normal);
             });
         }
     }
-    if (object2 instanceof Ball) {
-        axes.push(closest_vertex_to_point(object1, object2.pos).sub(object2.pos).unit());
+    if(object1 instanceof Box) {
+        let rot_mat = rt_matrix(object1.angle);
+        let dir = rot_mat.multi_vec(new Vector(0, 1));
+        axes.push(dir);
+        axes.push(dir.normal());
+    }
+
+    if (object2 instanceof Circle) {
         if (object1 instanceof Polygon) {
-            object1.return_walls().forEach(wall => {
-                let normal = wall.end.sub(wall.start).normal();
+            object1.return_lines().forEach(line => {
+                let normal = line.verticies[1].sub(line.verticies[0]).normal();
                 axes.push(normal);
             });
         }
+        axes.push(closest_vertex_to_point(object1, object2.pos).sub(object2.pos).unit());
+    }
+    if(object2 instanceof Box) {
+        let rot_mat = rt_matrix(object2.angle);
+        let dir = rot_mat.multi_vec(new Vector(0, 1));
+        axes.push(dir);
+        axes.push(dir.normal());
     }
     return axes;
 }
@@ -210,17 +240,22 @@ function closest_vertex_to_point(object, point) {
     return closest.vertex;
 }
 
-function first_shape_axes(object) {
-    if (object instanceof Ball) {
-        return 1
-    } else if (object instanceof Polygon) {
-        let length = object.planar ? object.verticies.length + 1 : object.verticies.length;
+function first_shape_axes(object1, object2) {
+    if (object1 instanceof Circle) {
+        return 1;
+    } else if (object1 instanceof Polygon) {
+        let length = !object1.planar ? object1.verticies.length : object1.verticies.length - 1;
+        if(object2 instanceof Circle) length += 1;
         return length;
     };
+    if(object1 instanceof Box) {
+        let length = object1.verticies.length;
+        return length;
+    }
 }
 
-function set_ball_verticies_along_axis(object, axis) {
-    if (object instanceof Ball) {
+function set_circle_verticies_along_axis(object, axis) {
+    if (object instanceof Circle) {
         object.verticies = [
             object.pos.add(axis.unit().multi_one(-object.radius)),
             object.pos.add(axis.unit().multi_one(object.radius))
@@ -229,7 +264,7 @@ function set_ball_verticies_along_axis(object, axis) {
 }
 
 function project_object_onto_axis(axis, object) {
-    set_ball_verticies_along_axis(object, axis);
+    set_circle_verticies_along_axis(object, axis);
     let min = Vector.dot(axis, object.verticies[0]);
     let max = min;
     let collision_vert = object.verticies[0];
@@ -269,7 +304,7 @@ function detect_collision_pp_sat(object1, object2) {
         }
         if (overlap < smallest_overlap.length) {
             smallest_overlap.length = overlap;
-            if (i < first_shape_axes(object1)) {
+            if (i < first_shape_axes(object1, object2)) {
                 vertex_object = object2;
                 smallest_overlap.dir = projection1.max > projection2.max ? axes[i].multi_one(-1) : axes[i];
             } else {
@@ -280,10 +315,11 @@ function detect_collision_pp_sat(object1, object2) {
     }
 
     let contact_vertex = project_object_onto_axis(smallest_overlap.dir, vertex_object).collision_vert;
-    smallest_overlap.dir.draw(contact_vertex.x, contact_vertex.y, smallest_overlap.length, "red");
+    // smallest_overlap.dir.draw(contact_vertex.x, contact_vertex.y, smallest_overlap.length, "red");
 
-    let offset_object1 = smallest_overlap.dir.unit().multi_one(smallest_overlap.length / 2);
-    offset_object1 = vertex_object === object1 ? offset_object1 : offset_object1.multi_one(-1);
+    if(vertex_object === object2) {
+        smallest_overlap.dir = smallest_overlap.dir.multi_one(-1);
+    }
 
-    return { contact_vertex, smallest_overlap };
+    return { pen: smallest_overlap.length, axis: smallest_overlap.dir, vertex: contact_vertex};
 }

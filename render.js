@@ -10,12 +10,12 @@ render.circle = (position, radius, color = "red") => {
     c.stroke();
 }
 
-render.wall = (wall) => {
+render.line = (line) => {
     c.beginPath();
     c.lineWidth = 2;
-    c.moveTo(wall.start.x, wall.start.y);
-    c.lineTo(wall.end.x, wall.end.y);
-    c.strokeStyle = wall.color ? wall.color : "black";
+    c.moveTo(line.verticies[0].x, line.verticies[0].y);
+    c.lineTo(line.verticies[1].x, line.verticies[1].y);
+    c.strokeStyle = line.color ? line.color : "black";
     c.stroke();
 }
 

@@ -1,5 +1,6 @@
 class Ball {
     constructor(x, y, radius, mass, color = "red") {
+        this.comp = [new Circle(x, y, radius)];
         this.acceleration = .1;
         this.pos = new Vector(x, y);
         this.acc = new Vector(0, 0);
@@ -19,17 +20,14 @@ class Ball {
 
     update() {
         register_b(this);
-        this.update_pos();
-    }
 
-    update_pos() {
         this.acc = this.acc.unit().multi_one(this.acceleration);
         this.vel = this.vel.add(this.acc);
         this.vel = this.vel.multi_one(friction);
-        this.pos = this.pos.add(this.vel);
+        this.comp[0].pos = this.comp[0].pos.add(this.vel);
     }
 
     draw() {
-        render.circle(this.pos, this.radius, this.color);
+        this.comp[0].draw();
     }
 }

@@ -1,90 +1,62 @@
-let balls = [];
-default_spawn();
-balls[0].color = "blue";
+let BODIES = [];
+let COLLISIONS = [];
 
-let walls = [new Wall(500, 300, 700, 600)];
 surround_walls();
 
-let capsules = [new Capsule(500, 200, 300, 600, 100, 5), new Capsule(2300, 500, 2400, 1400, 50, 2)];
-
-let polygons = [
-    new Polygon(500, 300, [new Vector(-100, -100), new Vector(-100, 100), new Vector(450, 100), new Vector(450, -100)], 5),
-    new Polygon(900, 1200, [new Vector(-120, -70), new Vector(-135, 100), new Vector(100, 110), new Vector(190, -160)], 3)
-];
-
-const friction = .99;
-const rotation_friction = .96;
+const friction = .97;
+const rotation_friction = .9;
 
 function loop() {
     requestAnimationFrame(loop);
     c.clearRect(0, 0, canvas.width, canvas.height);
+    COLLISIONS.length = 0;
 
-    for (var i = 0; i < balls.length; i++) {
-        let ball = balls[i];
-        ball.update();
+    BODIES.forEach((body, i) => {
+        body.update();
+        body.draw();
+        body.display();
+    });
 
-        for (var j = 0; j < balls.length; j++) {
-            if (j != i) {
-                let next = balls[j];
-                if (detect_collision_bb(ball, next)) {
-                    penetration_collision_bb(ball, next);
-                    resolve_collision_bb(ball, next);
-                };
+    BODIES.forEach((body1, i) => {
+        for(var j = i + 1; j < BODIES.length; j += 1) {
+            let body2 = BODIES[j];
+            let best_sat = {
+                pen: null,
+                axis: null,
+                vertex: null
+            }
+
+            // console.log(body1, body2);
+
+            for(var k = 0; k < BODIES[i].comp.length; k += 1) {
+                let comp1 = body1.comp[k];
+                for(var l = 0; l < BODIES[j].comp.length; l += 1) {
+                    let comp2 = body2.comp[l];
+                    let collision = detect_collision_pp_sat(comp1, comp2);
+                    if(collision.pen > best_sat.pen) {
+                        best_sat = collision;
+                    }
+                }
+            }
+
+            if(best_sat.axis != null) {
+                best_sat.axis.draw(best_sat.vertex.x, best_sat.vertex.y, best_sat.pen, "red");
+
+                COLLISIONS.push(new Coll_Data(body1, body2, best_sat.axis, best_sat.pen, best_sat.vertex));
             }
         }
+    });
 
-        for (var k = 0; k < walls.length; k++) {
-            if (detect_collision_bw(ball, walls[k])) {
-                penetration_collision_bw(ball, walls[k]);
-                resolve_collision_bw(ball, walls[k]);
-            }
-        }
-    }
-
-    for (var i = 0; i < walls.length; i++) {
-        walls[i].draw();
-    }
-
-    balls.forEach(ball => ball.draw());
-
-    for (var i = 0; i < capsules.length; i++) {
-        let capsule = capsules[i];
-        capsule.update();
-
-        for (var j = 0; j < capsules.length; j++) {
-            if (j != i) {
-                let next = capsules[j];
-                if (detect_collision_cc(capsule, next)) {
-                    penetration_collision_cc(capsule, next);
-                    resolve_collision_cc(capsule, next);
-                };
-            }
-        }
-    }
-
-    for (var i = 0; i < polygons.length; i += 1) {
-        let polygon = polygons[i];
-        register_p(polygon);
-        polygon.update();
-        polygon.draw();
-
-        for (var j = 0; j < polygons.length; j++) {
-            if (j != i) {
-                let next = polygons[j];
-                if (detect_collision_pp_sat(polygon, next)) {
-
-                };
-            }
-        }
-    }
-
-    console.log(detect_collision_pp_sat(polygons[1], balls[0]));
-
-    capsules.forEach(capsule => { capsule.draw() });
+    COLLISIONS.forEach((collision, i) => {
+        collision.pen_res();
+        collision.coll_res();
+    });
 }
 
-loop();
+default_spawn();
+BODIES.unshift(new Capsule(300, 400, 600, 450, 37.5, 1));
+BODIES.unshift(new Box(150, 100, 200, 300, 1));
+BODIES.push(new Triangle(300, 600, 600, 650, 500, 800, 1));
+listen(BODIES[1]);
 
-listen(capsules[0]);
-listen(balls[0]);
-listen(polygons[1]);
+loop();

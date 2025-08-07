@@ -2,22 +2,9 @@ class Polygon {
     constructor(x, y, verticies, mass, planar = false) {
         this.verticies = verticies;
         this.ref_verticies = verticies;
-
-        this.acceleration = .1;
         this.pos = new Vector(x, y);
-        this.acc = new Vector(0, 0);
-        this.vel = new Vector(0, 0);
-
-        this.mass = mass;
-        this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
-        this.elasticity = 1;
         this.planar = planar;
-
         this.angle = 0
-        this.angular_vel = 0;
-
-        this.keys = { w: false, a: false, s: false, d: false };
-
         this.#setup();
     }
 
@@ -87,6 +74,8 @@ class Polygon {
         });
 
         area *= 0.5;
+        if(area == 0) return new Vector(0, 0);
+
         offset = offset.multi_one(-(1 / (6 * area)));
         return offset;
     }
@@ -96,26 +85,14 @@ class Polygon {
         this.ref_verticies.map((vert, i) => { this.ref_verticies[i] = vert.add(offset) });
     }
 
-    update() {
-        this.acc = this.acc.unit().multi_one(this.acceleration);
-        this.vel = this.vel.add(this.acc);
-        this.vel = this.vel.multi_one(friction);
-        this.pos = this.pos.add(this.vel);
-
-        this.angular_vel *= rotation_friction;
-        this.angle += this.angular_vel;
-
-        this.verticies = this.return_verticies();
-    }
-
     draw() {
         render.polygon(this);
     }
 
     #setup() {
         this.align_to_com();
-        this.inertia = this.return_inertia();
-        this.inv_inertia = this.mass === 0 ? 0 : 1 / this.inertia * 10;
-        this.verticies = this.return_verticies();
+        // this.inertia = this.return_inertia();
+        // this.inv_inertia = this.mass === 0 ? 0 : 1 / this.inertia * 10;
+        this.update();
     }
 }

@@ -11,6 +11,8 @@
 <body>
     <canvas id="canvas"></canvas>
 
+    <script src="https://cdn.jsdelivr.net/npm/poly-decomp@0.3.0/build/decomp.min.js"></script>
+
     <script>
         const canvas = document.querySelector("#canvas");
         const c = canvas.getContext("2d");
@@ -21,15 +23,13 @@
 
     <script src="render.js"></script>
     <script src="vector.js"></script>
-    <script src="control.js"></script>
-    <script src="ball.js"></script>
+    <script src="special/control.js"></script>
+    <script src="shapes.js"></script>
+    <script src="bodies.js"></script>
+    <script src="coll_data.js"></script>
     <script src="matrix.js"></script>
-    <script src="rt_matrix.js"></script>
-    <script src="wall.js"></script>
-    <script src="polygon.js"></script>
-    <script src="capsule.js"></script>
     <script src="collision.js"></script>
-    <script src="dispersion.js"></script>
+    <script src="special/dispersion.js"></script>
     <script src="engine.js"></script>
 </body>
 

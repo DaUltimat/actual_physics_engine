@@ -33,32 +33,32 @@ function register_c(capsule) {
     }
 
     if(capsule.keys.a) {
-        capsule.angular_vel = -0.025;
+        capsule.angular_vel = -0.03;
     }
     if(capsule.keys.d) {
-        capsule.angular_vel = 0.025;
+        capsule.angular_vel = 0.03;
     }
 }
 
-function register_p(polygon) {
-    let rot_mat = rt_matrix(polygon.angle);
+function register_bx(box) {
+    let rot_mat = rt_matrix(box.comp[0].angle);
     let dir = rot_mat.multi_vec(new Vector(0, 1));
-    if(polygon.keys.w) {
-        polygon.acc = dir.multi_one(-polygon.acceleration);
+    if(box.keys.w) {
+        box.acc = dir.multi_one(-box.acceleration);
     }
-    if(polygon.keys.s) {
-        polygon.acc = dir.multi_one(polygon.acceleration);
-    }
-
-    if(!polygon.keys.w && !polygon.keys.s) {
-        polygon.acc = new Vector(0, 0);
+    if(box.keys.s) {
+        box.acc = dir.multi_one(box.acceleration);
     }
 
-    if(polygon.keys.a) {
-        polygon.angular_vel = -0.025;
+    if(!box.keys.w && !box.keys.s) {
+        box.acc = new Vector(0, 0);
     }
-    if(polygon.keys.d) {
-        polygon.angular_vel = 0.025;
+
+    if(box.keys.a) {
+        box.angular_vel = -0.03;
+    }
+    if(box.keys.d) {
+        box.angular_vel = 0.03;
     }
 }
 
