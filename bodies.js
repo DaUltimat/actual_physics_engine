@@ -19,7 +19,57 @@ class Body {
 
     draw() {}
     display() {}
+
+    sync_comps() {
+        this.comp.forEach((comp) => {
+            if (comp && typeof comp.pos !== "undefined") comp.pos = this.pos;
+            if (comp && typeof comp.angle !== "undefined") comp.angle = this.angle;
+        });
+    }
+
     update() {}
+}
+
+class Berb extends Body {
+        constructor(x, y, width, height, mass) {
+        super();
+        this.comp = [];
+        this.pos = new Vector(x, y);
+
+        let half_width = width / 2, half_height = height / 2;
+        let rect_verts = [new Vector(-half_width, -half_height), new Vector(-half_width, half_height), new Vector(half_width, half_height), new Vector(half_width, -half_height)];
+
+        let rect_poly = new Polygon(x, y, rect_verts);
+        this.comp.push(rect_poly);
+        
+        this.mass = mass;
+        this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
+        this.inertia = this.mass * (height ** 2 + width ** 2) / 12;
+        this.inv_inertia = this.mass === 0 ? 0 : 1 / this.inertia;
+    }
+
+    update() {
+        register_bx(this);
+
+        this.acc = this.acc.unit().multi_one(this.acceleration);
+        this.vel = this.vel.add(this.acc);
+        this.vel = this.vel.multi_one(friction);
+        this.acc.x += 0.01;
+        this.pos = this.pos.add(this.vel);
+
+        this.angular_vel *= rotation_friction;
+        this.angle += this.angular_vel;
+    }
+
+    sync_comps() {
+        this.comp[0].pos = this.pos;
+        this.comp[0].angle = this.angle;
+        this.comp[0].verticies = this.comp[0].return_verticies();
+    }
+
+    draw() {
+        this.comp[0].draw();
+    }
 }
 
 class Box extends Body {
@@ -48,11 +98,14 @@ class Box extends Body {
         this.vel = this.vel.multi_one(friction);
         this.acc.x += 0.01;
         this.pos = this.pos.add(this.vel);
-        this.comp[0].pos = this.pos;
 
         this.angular_vel *= rotation_friction;
         this.angle += this.angular_vel;
-        this.comp[0].angle += this.angular_vel;
+    }
+
+    sync_comps() {
+        this.comp[0].pos = this.pos;
+        this.comp[0].angle = this.angle;
         this.comp[0].verticies = this.comp[0].return_verticies();
     }
 
@@ -81,6 +134,9 @@ class Ball extends Body {
         this.vel = this.vel.add(this.acc);
         this.vel = this.vel.multi_one(friction);
         this.pos = this.pos.add(this.vel);
+    }
+
+    sync_comps() {
         this.comp[0].pos = this.pos;
     }
 
@@ -130,10 +186,13 @@ class Capsule extends Body {
         this.vel = this.vel.add(this.acc);
         this.vel = this.vel.multi_one(friction);
         this.pos = this.pos.add(this.vel);
-        this.comp[0].pos = this.pos;
 
         this.angular_vel *= rotation_friction;
         this.angle += this.angular_vel;
+    }
+
+    sync_comps() {
+        this.comp[0].pos = this.pos;
         this.comp[0].angle = this.angle;
         this.comp[0].verticies = this.comp[0].return_verticies();
         let verts = this.comp[0].verticies;
@@ -156,6 +215,7 @@ class Wall extends Body {
     }
 
     update() {}
+    sync_comps() {}
 
     draw() {
         render.line(this.comp[0]);
@@ -166,15 +226,12 @@ class Triangle extends Body {
     constructor(x1, y1, x2, y2, x3, y3, mass) {
         super();
         this.pos = new Vector(x1, y1).add(new Vector(x2, y2)).add(new Vector(x3, y3)).multi_one(1 / 3);
-        // console.log(this.pos);
         this.comp = [new Polygon(this.pos.x, this.pos.y, [new Vector(x1, y2), new Vector(x2, y2), new Vector(x3, y3)])];
-        console.log(this.comp[0]);
         
         this.mass = mass;
         this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
         this.inertia = this.comp[0].return_inertia(this.mass) / 100;
         this.inv_inertia = this.inertia == 0 ? 0 : 1 / this.inertia;
-        // console.log(this.inertia);
     }
 
     update() {
@@ -184,12 +241,14 @@ class Triangle extends Body {
         this.vel = this.vel.add(this.acc);
         this.vel = this.vel.multi_one(friction);
         this.pos = this.pos.add(this.vel);
-        // console.log(this.pos);
-        this.comp[0].pos = this.pos;
 
         this.angular_vel *= rotation_friction;
         this.angle += this.angular_vel;
-        this.comp[0].angle += this.angular_vel;
+    }
+
+    sync_comps() {
+        this.comp[0].pos = this.pos;
+        this.comp[0].angle = this.angle;
         this.comp[0].verticies = this.comp[0].return_verticies();
     }
 

@@ -15,7 +15,7 @@ render.line = (line) => {
     c.lineWidth = 2;
     c.moveTo(line.verticies[0].x, line.verticies[0].y);
     c.lineTo(line.verticies[1].x, line.verticies[1].y);
-    c.strokeStyle = line.color ? line.color : "black";
+    c.strokeStyle = line.color ? line.color : "rgb(117, 66, 0)";
     c.stroke();
 }
 
@@ -24,7 +24,7 @@ render.capsule = (capsule) => {
     c.arc(capsule.start.x, capsule.start.y, capsule.radius, capsule.ref_angle + capsule.angle + Math.PI / 2, capsule.ref_angle + capsule.angle + 3 * Math.PI / 2);
     c.arc(capsule.end.x, capsule.end.y, capsule.radius, capsule.ref_angle + capsule.angle - Math.PI / 2, capsule.ref_angle + capsule.angle + Math.PI / 2);
     c.closePath();
-    c.strokeStyle = "black";
+    c.strokeStyle = "rgb(117, 66, 0)";
     c.stroke();
     // c.fillStyle = "green";
     // c.fill();
@@ -38,7 +38,7 @@ render.polygon = (polygon) => {
         c.lineTo(vertex.x, vertex.y);
     }
     c.closePath();
-    c.strokeStyle = "black";
+    c.strokeStyle = "rgb(117, 66, 0)";
     c.stroke();
     // c.fillStyle = "red";
     // c.fill();

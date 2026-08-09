@@ -34,10 +34,10 @@ class Coll_Data {
         let impulse = vsep_dif / (this.object1.inv_mass + this.object2.inv_mass + imp_aug1 + imp_aug2);
         let imp_vec = this.normal.multi_one(impulse);
 
-        this.object1.vel = this.object1.vel.add(imp_vec.multi_one(this.object1.inv_mass));
-        this.object2.vel = this.object2.vel.add(imp_vec.multi_one(-this.object2.inv_mass));
+        this.object1.vel = this.object1.vel.add(imp_vec.multi_one(this.object1.inv_mass)).multi_one(friction);
+        this.object2.vel = this.object2.vel.add(imp_vec.multi_one(-this.object2.inv_mass)).multi_one(friction);
 
-        this.object1.angular_vel += this.object1.inv_inertia * Vector.cross(coll_arm1, imp_vec);
-        this.object2.angular_vel -= this.object2.inv_inertia * Vector.cross(coll_arm2, imp_vec);
+        this.object1.angular_vel += this.object1.inv_inertia * Vector.cross(coll_arm1, imp_vec) * rotation_friction;
+        this.object2.angular_vel -= this.object2.inv_inertia * Vector.cross(coll_arm2, imp_vec) * rotation_friction;
     }
 }
