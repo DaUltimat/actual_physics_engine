@@ -62,6 +62,28 @@ function register_bx(box) {
     }
 }
 
+function register_berb(berb) {
+    let rot_mat = rt_matrix(berb.comp[2].angle);
+    let dir = rot_mat.multi_vec(new Vector(0, 1));
+    if(berb.keys.w) {
+        berb.acc = dir.multi_one(-berb.acceleration);
+    }
+    if(berb.keys.s) {
+        berb.acc = dir.multi_one(berb.acceleration);
+    }
+
+    if(!berb.keys.w && !berb.keys.s) {
+        berb.acc = new Vector(0, 0);
+    }
+
+    if(berb.keys.a) {
+        berb.angular_vel = -0.03;
+    }
+    if(berb.keys.d) {
+        berb.angular_vel = 0.03;
+    }
+}
+
 function listen(object) {
     addEventListener("keydown", (e)=>{
         if(object.keys[e.key] == false) {

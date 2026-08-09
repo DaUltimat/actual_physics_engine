@@ -12,12 +12,12 @@ class Circle {
 }
 
 class Polygon {
-    constructor(x, y, verticies, check_concavity = false, planar = false) {
+    constructor(x, y, verticies, dont_align = false) {
         this.verticies = verticies;
         this.ref_verticies = verticies;
         this.pos = new Vector(x, y);
-        this.planar = planar;
         this.angle = 0;
+        this.dont_align = dont_align;
         // if(check_concavity) this.ref_verticies = this.fix_concavity();
         this.#setup();
     }
@@ -120,7 +120,7 @@ class Polygon {
     }
 
     #setup() {
-        this.align_to_com();
+        if(!this.dont_align) this.align_to_com();
         // this.inertia = this.return_inertia();
         // this.inv_inertia = this.mass === 0 ? 0 : 1 / this.inertia * 10;
         this.verticies = this.return_verticies();

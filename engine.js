@@ -8,7 +8,6 @@ const friction = .97;
 const rotation_friction = .9;
 
 function update_all_collision() {
-    frame += 1;
     COLLISIONS.length = 0;
     BODIES.forEach((body1, i) => {
         for(var j = i + 1; j < BODIES.length; j += 1) {
@@ -75,8 +74,8 @@ function loop() {
 default_spawn();
 BODIES.unshift(new Capsule(300, 400, 600, 450, 37.5, 1));
 BODIES.unshift(new Box(150, 100, 200, 300, 1));
-// BODIES.unshift(new Berb(150, 100, 200, 300, 1));
+BODIES.unshift(new Berb(150, 100, 1));
 BODIES.push(new Triangle(300, 600, 600, 650, 500, 800, 1));
-listen(BODIES[1]);
+listen(BODIES[0]);
 
 loop();

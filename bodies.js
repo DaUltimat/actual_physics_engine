@@ -31,25 +31,57 @@ class Body {
 }
 
 class Berb extends Body {
-        constructor(x, y, width, height, mass) {
+        constructor(x, y, mass) {
         super();
         this.comp = [];
         this.pos = new Vector(x, y);
 
-        let half_width = width / 2, half_height = height / 2;
-        let rect_verts = [new Vector(-half_width, -half_height), new Vector(-half_width, half_height), new Vector(half_width, half_height), new Vector(half_width, -half_height)];
+        let head = new Circle(x, y + 45, 40);
+        let body_upper = new Polygon(x, y, [
+            new Vector( 20,  25),
+            new Vector(-20,  25),
+            new Vector(-60, -25),
+            new Vector( 60, -25)
+        ], true);
+        let body_middle = new Polygon(x, y, [
+            new Vector( 20, 45),
+            new Vector(-20, 45),
+            new Vector(-20, 25),
+            new Vector( 20, 25)
+        ], true);
+        let body_lower = new Polygon(x, y, [
+            new Vector( 20, 45),
+            new Vector(-20, 45),
+            new Vector(-30, 70),
+            new Vector( 30, 70)
+        ], true);
+        let ass = new Polygon(x, y, [
+            new Vector( 20, 80),
+            new Vector(-20, 80),
+            new Vector(-30, 70),
+            new Vector( 30, 70)
+        ], true);
 
-        let rect_poly = new Polygon(x, y, rect_verts);
-        this.comp.push(rect_poly);
+        this.comp.push(head);
+        this.comp.push(body_upper);
+        this.comp.push(body_middle);
+        this.comp.push(body_lower);
+        this.comp.push(ass);
+
+        this.offsets = this.comp.map((comp) => {
+            return this.pos.sub(comp.pos);
+        });
+        console.log(this.offsets);
+        
         
         this.mass = mass;
         this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
-        this.inertia = this.mass * (height ** 2 + width ** 2) / 12;
+        this.inertia = this.mass * 150; //CHANGE
         this.inv_inertia = this.mass === 0 ? 0 : 1 / this.inertia;
     }
 
     update() {
-        register_bx(this);
+        register_berb(this);
 
         this.acc = this.acc.unit().multi_one(this.acceleration);
         this.vel = this.vel.add(this.acc);
@@ -62,13 +94,22 @@ class Berb extends Body {
     }
 
     sync_comps() {
-        this.comp[0].pos = this.pos;
-        this.comp[0].angle = this.angle;
-        this.comp[0].verticies = this.comp[0].return_verticies();
+        this.comp.forEach((part, i) => {
+            const rot_mat = rt_matrix(this.angle);
+            const rotatedOffset = rot_mat.multi_vec(this.offsets[i]);
+            part.pos = this.pos.add(rotatedOffset);
+
+            if (part instanceof Polygon) {
+                part.angle = this.angle;
+                part.verticies = part.return_verticies();
+            }
+        });
     }
 
     draw() {
-        this.comp[0].draw();
+        this.comp.forEach(part => {
+            part.draw();
+        });
     }
 }
 
