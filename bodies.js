@@ -14,6 +14,8 @@ class Body {
         this.angle = 0;
         this.angular_vel = 0;
 
+        this.bounds = new Array(4);
+
         this.keys = { w: false, a: false, s: false, d: false, ArrowLeft: false, ArrowRight: false };
     }
 
@@ -36,12 +38,20 @@ class Berb extends Body {
         this.comp = [];
         this.pos = new Vector(x, y);
 
-        let head = new Circle(x, y + 45, 40);
-        let body_upper = new Polygon(x, y, [
-            new Vector( 20,  25),
+        let head = new Circle(0, 0, 40, new Vector(0, -50));
+        let body_upper_left = new Polygon(x, y, [
+            new Vector( 0,   25),
             new Vector(-20,  25),
             new Vector(-60, -25),
-            new Vector( 60, -25)
+            new Vector(-40, -35),
+            new Vector( 0,  -10),
+        ], true);
+        let body_upper_right = new Polygon(x, y, [
+            new Vector(0,   25),
+            new Vector(20,  25),
+            new Vector(60, -25),
+            new Vector(40, -35),
+            new Vector(0,  -10),
         ], true);
         let body_middle = new Polygon(x, y, [
             new Vector( 20, 45),
@@ -63,16 +73,11 @@ class Berb extends Body {
         ], true);
 
         this.comp.push(head);
-        this.comp.push(body_upper);
+        this.comp.push(body_upper_left);
+        this.comp.push(body_upper_right);
         this.comp.push(body_middle);
         this.comp.push(body_lower);
         this.comp.push(ass);
-
-        this.offsets = this.comp.map((comp) => {
-            return this.pos.sub(comp.pos);
-        });
-        console.log(this.offsets);
-        
         
         this.mass = mass;
         this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
@@ -91,12 +96,16 @@ class Berb extends Body {
 
         this.angular_vel *= rotation_friction;
         this.angle += this.angular_vel;
+
+        if(this.vel.x < 0.05 && this.vel.x > -0.05) this.vel.x = 0;
+        if(this.vel.y < 0.05 && this.vel.y > -0.05) this.vel.y = 0;
+        if(this.angular_vel < 0.0001 && this.angular_vel > -0.0001) this.angular_vel = 0;
     }
 
     sync_comps() {
         this.comp.forEach((part, i) => {
             const rot_mat = rt_matrix(this.angle);
-            const rotatedOffset = rot_mat.multi_vec(this.offsets[i]);
+            const rotatedOffset = rot_mat.multi_vec(part.offset);
             part.pos = this.pos.add(rotatedOffset);
 
             if (part instanceof Polygon) {

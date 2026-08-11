@@ -1,24 +1,42 @@
 let BODIES = [];
 let COLLISIONS = [];
-const MAX_PASSES = 5;
+const MAX_PASSES = 1;
 
-surround_walls();
+let lastTime = performance.now();
+let fps = 0;
+const fpsSamples = [];
+let FPS_SAMPLE_COUNT = 240;
+const MAX_WORKER_COUNT = navigator.hardwareConcurrency - 1;
 
 const friction = .97;
 const rotation_friction = .9;
 
+default_spawn();
+BODIES.unshift(new Capsule(300, 400, 600, 450, 37.5, 1));
+BODIES.unshift(new Box(150, 100, 200, 300, 1));
+BODIES.unshift(new Berb(150, 100, 1));
+BODIES.push(new Triangle(300, 600, 600, 650, 500, 800, 1));
+listen(BODIES[0]);
+surround_walls();
+
+BODIES.forEach((body, i) => { get_body_aabb(body, false) });
+
 function update_all_collision() {
     COLLISIONS.length = 0;
+
+    BODIES.forEach((body, i) => { get_body_aabb(body) });
+
     BODIES.forEach((body1, i) => {
         for(var j = i + 1; j < BODIES.length; j += 1) {
             let body2 = BODIES[j];
+
+            if(!get_collision_broadway(body1, body2)) continue;
+
             let best_sat = {
                 pen: null,
                 axis: null,
                 vertex: null
             }
-
-            // console.log(body1, body2);
 
             for(var k = 0; k < BODIES[i].comp.length; k += 1) {
                 let comp1 = body1.comp[k];
@@ -51,8 +69,18 @@ function update_all_collision() {
     });
 }
 
-function loop() {
-    requestAnimationFrame(loop);
+function loop(time) {
+    requestAnimationFrame(() => {loop(performance.now())});
+
+    if (!time) time = performance.now();
+    const delta = time - lastTime;
+    lastTime = time;
+    const currentFps = delta > 0 ? 1000 / delta : fps;
+
+    fpsSamples.push(currentFps);
+    if (fpsSamples.length > FPS_SAMPLE_COUNT) fpsSamples.shift();
+    fps = fpsSamples.reduce((sum, value) => sum + value, 0) / fpsSamples.length;
+
     c.clearRect(0, 0, canvas.width, canvas.height);
 
     BODIES.forEach((body, i) => {
@@ -69,13 +97,19 @@ function loop() {
         body.draw();
         body.display();
     });
+
+    c.save();
+    c.fillStyle = "rgba(0, 0, 0, 0.5)";
+    c.fillRect(canvas.width - 100, 10, 90, 26);
+
+    c.fillStyle = "#fff";
+    c.font = "16px monospace";
+    c.textAlign = "right";
+    c.textBaseline = "top";
+    c.fillText(`${fps.toFixed(0)} FPS`, canvas.width - 12, 12);
+    c.restore();
 }
 
-default_spawn();
-BODIES.unshift(new Capsule(300, 400, 600, 450, 37.5, 1));
-BODIES.unshift(new Box(150, 100, 200, 300, 1));
-BODIES.unshift(new Berb(150, 100, 1));
-BODIES.push(new Triangle(300, 600, 600, 650, 500, 800, 1));
-listen(BODIES[0]);
+// setInterval(loop, 1000/60);
 
-loop();
+requestAnimationFrame(loop);

@@ -1,8 +1,9 @@
 class Circle {
-    constructor(x, y, radius, color = "red") {
+    constructor(x, y, radius, offset = new Vector(0, 0), color = "red") {
         this.verticies = [];
         this.pos = new Vector(x, y);
         this.radius = radius;
+        this.offset = offset;
         this.color = color;
     }
 
@@ -12,13 +13,14 @@ class Circle {
 }
 
 class Polygon {
-    constructor(x, y, verticies, dont_align = false) {
+    constructor(x, y, verticies, dont_align = false, offset = new Vector(0, 0)) {
         this.verticies = verticies;
         this.ref_verticies = verticies;
         this.pos = new Vector(x, y);
         this.angle = 0;
-        this.dont_align = dont_align;
+        this.offset = offset;
         // if(check_concavity) this.ref_verticies = this.fix_concavity();
+        this.dont_align = dont_align;
         this.#setup();
     }
 

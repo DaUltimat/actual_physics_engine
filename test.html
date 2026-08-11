@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Benchmark</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .control-group {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        label {
+            min-width: 120px;
+        }
+        input[type="range"] {
+            flex: 1;
+        }
+        .value-display {
+            min-width: 50px;
+            font-weight: bold;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #results {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            min-height: 60px;
+        }
+        .result-line {
+            padding: 5px 0;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>Worker Benchmark</h1>
+    
+    <div class="control-group">
+        <label for="batchSlider">Batch Size:</label>
+        <input type="range" id="batchSlider" min="100" max="10000" step="100" value="1500">
+        <span class="value-display" id="batchValue">1500</span>
+    </div>
+
+    <div class="control-group">
+        <label for="workerSlider">Worker Amount:</label>
+        <input type="range" id="workerSlider" min="1" max="50" step="1" value="15">
+        <span class="value-display" id="workerValue">15</span>
+    </div>
+
+    <div class="button-group">
+        <button id="noWorkerBtn">Run Without Workers</button>
+        <button id="withWorkerBtn">Run With Workers</button>
+    </div>
+
+    <div id="results">
+        <div class="result-line">Results will appear here...</div>
+    </div>
+
+    <script>
+        let batch_size = 1500;
+        let worker_amount = 15;
+
+        // Update display when sliders change
+        document.getElementById('batchSlider').addEventListener('input', (e) => {
+            batch_size = parseInt(e.target.value);
+            document.getElementById('batchValue').textContent = batch_size;
+        });
+
+        document.getElementById('workerSlider').addEventListener('input', (e) => {
+            worker_amount = parseInt(e.target.value);
+            document.getElementById('workerValue').textContent = worker_amount;
+        });
+
+        function run_math(how_much) {
+            for(var i = 0; i < how_much; i += 1) {
+                let a = 50 ** 10;
+                // Add more work
+                for(let j = 0; j < 100; j++) {
+                    Math.sqrt(a);
+                }
+            }
+        }
+
+        function no_workers() {
+            const beginning_time = performance.now();
+            run_math(batch_size);
+            const time = performance.now() - beginning_time;
+            displayResult(`No Workers: ${time.toFixed(2)}ms`, false);
+            return time;
+        }
+
+        const workers = Array.from({ length: worker_amount }, () => new Worker("dummy_worker.js", { type: "module" }));
+
+        function yes_workers() {
+            const beginning_time = performance.now();
+
+            return new Promise((resolve) => {
+                let completed = 0;
+                
+                workers.forEach((w, index) => {
+                    w.onmessage = () => {
+                        completed++;
+                        // w.terminate();
+                        if(completed === workers.length) {
+                            const time = performance.now() - beginning_time;
+                            displayResult(`With ${worker_amount} Workers: ${time.toFixed(2)}ms`, true);
+                            resolve(time);
+                        }
+                    };
+                    w.postMessage({ batch_size, worker_amount });
+                });
+            });
+        }
+
+        function displayResult(message, append) {
+            const resultsDiv = document.getElementById('results');
+            if(!append) {
+                resultsDiv.innerHTML = '';
+            }
+            const line = document.createElement('div');
+            line.className = 'result-line';
+            line.textContent = message;
+            resultsDiv.appendChild(line);
+        }
+
+        document.getElementById('noWorkerBtn').addEventListener('click', no_workers);
+        document.getElementById('withWorkerBtn').addEventListener('click', yes_workers);
+    </script>
+</body>
+</html>

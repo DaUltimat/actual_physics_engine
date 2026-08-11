@@ -134,3 +134,70 @@ function detect_collision_pp_sat(object1, object2) {
 
     return { pen: smallest_overlap.length, axis: smallest_overlap.dir, vertex: contact_vertex};
 }
+
+function broad_way_circle_collision(b1, b2) {
+    let dist = b1.pos.sub(b2.pos).mag();
+    let radius_sum = b1.radius + b2.radius;
+
+    if (dist <= radius_sum) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+function get_body_aabb(body, nocheck = false) {
+    if (!nocheck && !body.mass && (body.vel.x == 0 && body.vel.y == 0 && body.angular_vel == 0)) return;
+
+    body.bounds[0] = Infinity, body.bounds[1] = -Infinity;
+    body.bounds[2] = Infinity, body.bounds[3] = -Infinity;
+    
+    if (body.comp && Array.isArray(body.comp)) {
+        body.comp.forEach(component => {
+            // Handle Circle components
+            if (component instanceof Circle) {
+                const cx = component.pos.x || 0;
+                const cy = component.pos.y || 0;
+                const r = component.radius;
+                body.bounds[0] = Math.min(body.bounds[0], cx - r);
+                body.bounds[1] = Math.max(body.bounds[1], cx + r);
+                body.bounds[2] = Math.min(body.bounds[2], cy - r);
+                body.bounds[3] = Math.max(body.bounds[3], cy + r);
+            }
+            // Handle Polygon components
+            else if (component.verticies && Array.isArray(component.verticies)) {
+                component.verticies.forEach(vertex => {
+                    body.bounds[0] = Math.min(body.bounds[0], vertex.x);
+                    body.bounds[1] = Math.max(body.bounds[1], vertex.x);
+                    body.bounds[2] = Math.min(body.bounds[2], vertex.y);
+                    body.bounds[3] = Math.max(body.bounds[3], vertex.y);
+                });
+            }
+        });
+    }
+
+    if (body.radius !== undefined) {
+        const cx = body.pos.x || 0;
+        const cy = body.pos.y || 0;
+        const r = body.radius;
+        body.bounds[0] = Math.min(body.bounds[0], cx - r);
+        body.bounds[1] = Math.max(body.bounds[1], cx + r);
+        body.bounds[2] = Math.min(body.bounds[2], cy - r);
+        body.bounds[3] = Math.max(body.bounds[3], cy + r);
+    }
+}
+
+function broad_way_vertexed_collision(body1, body2) {
+    return !(body1.bounds[1] < body2.bounds[0] || 
+             body1.bounds[0] > body2.bounds[1] || 
+             body1.bounds[3] < body2.bounds[2] || 
+             body1.bounds[2] > body2.bounds[3]);
+}
+
+function get_collision_broadway(body1, body2) {
+    if (body1.radius && body2.radius) {
+        return broad_way_circle_collision(body1, body2);
+    } else {
+        return broad_way_vertexed_collision(body1, body2);
+    }
+}
