@@ -1,6 +1,7 @@
 let BODIES = [];
 let COLLISIONS = [];
-const MAX_PASSES = 1;
+const MAX_PASSES = 5;
+const MAXIUMUM_GJK_CYCLES = 30;
 
 let lastTime = performance.now();
 let fps = 0;
@@ -100,7 +101,7 @@ function loop(time) {
 
     c.save();
     c.fillStyle = "rgba(0, 0, 0, 0.5)";
-    c.fillRect(canvas.width - 100, 10, 90, 26);
+    c.fillRect(canvas.width - 90, 10, 80, 20);
 
     c.fillStyle = "#fff";
     c.font = "16px monospace";
@@ -112,4 +113,4 @@ function loop(time) {
 
 // setInterval(loop, 1000/60);
 
-requestAnimationFrame(loop);
+loop();

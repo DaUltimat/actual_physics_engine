@@ -50,4 +50,10 @@ class Vector {
     static cross(v1, v2) {
         return v1.x * v2.y - v1.y * v2.x;
     }
+
+    static triple(v1, v2, v3) {
+        const dotAC = Vector.dot(v1, v3);
+        const dotBC = Vector.dot(v2, v3);
+        return new Vector(dotAC * v2.x - dotBC * v1.x, dotAC * v1, v2.y - dotBC * v1.y);
+    }
 }

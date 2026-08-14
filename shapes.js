@@ -7,6 +7,12 @@ class Circle {
         this.color = color;
     }
 
+    sync(bodyPos, bodyAngle) {
+        const rot_mat = rt_matrix(bodyAngle);
+        const rotatedOffset = rot_mat.multi_vec(this.offset);
+        this.pos = bodyPos.add(rotatedOffset);
+    }
+
     draw() {
         render.circle(this.pos, this.radius, this.color);
     }
@@ -22,6 +28,14 @@ class Polygon {
         // if(check_concavity) this.ref_verticies = this.fix_concavity();
         this.dont_align = dont_align;
         this.#setup();
+    }
+
+    sync(bodyPos, bodyAngle) {
+        const rot_mat = rt_matrix(bodyAngle);
+        const rotatedOffset = rot_mat.multi_vec(this.offset);
+        this.pos = bodyPos.add(rotatedOffset);
+        this.angle = bodyAngle;
+        this.verticies = this.return_verticies();
     }
 
     return_verticies() {
@@ -123,8 +137,6 @@ class Polygon {
 
     #setup() {
         if(!this.dont_align) this.align_to_com();
-        // this.inertia = this.return_inertia();
-        // this.inv_inertia = this.mass === 0 ? 0 : 1 / this.inertia * 10;
         this.verticies = this.return_verticies();
     }
 }
