@@ -43,6 +43,10 @@ class Vector {
         c.stroke();
     }
 
+    is(vec) {
+        return ((this.x == vec.x) && (this.y == vec.y));
+    }
+
     static dot(v1, v2) {
         return v1.x * v2.x + v1.y * v2.y;
     }
