@@ -46,22 +46,33 @@ function nearest_point_on_line(a, b) {
     return a.add(ab.multi_one(t));
 }
 
-function closest_point_on_triangle(a, b, c) {
-    let candidates = [
-        { point: nearest_point_on_line(a.point, b.point), vertices: [a, b] },
-        { point: nearest_point_on_line(b.point, c.point), vertices: [b, c] },
-        { point: nearest_point_on_line(c.point, a.point), vertices: [c, a] }
-    ];
-    let best = candidates[0];
-    for (let candidate of candidates) {
-        let distSq = Vector.dot(candidate.point, candidate.point);
-        let bestDistSq = Vector.dot(best.point, best.point);
-        if (distSq < bestDistSq) best = candidate;
-    }
-    if (best.point.is(best.vertices[0].point)) {
-        best.vertices = [best.vertices[0]];
-    } else if (best.point.is(best.vertices[1].point)) {
-        best.vertices = [best.vertices[1]];
+function closest_point_on_polygon(vertices) {
+    if (vertices.length < 2) throw new Error("Polygon needs at least 2 vertices");
+    let best = null;
+    for (let i = 0; i < vertices.length; i += 1) {
+        let a = vertices[i];
+        let b = vertices[(i + 1) % vertices.length];
+
+        let point = nearest_point_on_line(a.point, b.point);
+        let distSq = Vector.dot(point, point);
+
+        if (best === null || distSq < best.distanceSq) {
+            let closestVertices = [a, b];
+
+            if (point.is(a.point)) {
+                closestVertices = [a];
+            } else if (point.is(b.point)) {
+                closestVertices = [b];
+            }
+
+            best = {
+                point,
+                vertices: closestVertices,
+                edge: [a, b],
+                distanceSq: distSq,
+                vert_index: i
+            };
+        }
     }
     return best;
 }
@@ -157,6 +168,22 @@ function simplex_linecase(simplex) {
 function simplex_tricase(simplex) {
     let [cVertex, bVertex, aVertex] = simplex;
     if (is_origin_inside_triangle(aVertex, bVertex, cVertex)) return true;
-    let p = closest_point_on_triangle(aVertex, bVertex, cVertex);
+    let p = closest_point_on_polygon(simplex);
     return [[...p.vertices], p.point.multi_one(-1)];
+}
+
+function epa(simplex) {
+    let polygon = simplex;
+    for(var i = 0; i < MAX_EPA_ITERATIONS; i += 1) {
+        let best = closest_point_on_polygon(polygon);
+        let a = best.edge[0];
+        let b = best.edge[1];
+        let edge = b.point.sub(a.point);
+        let normal = edge.normal(); // Might cause problems, maybe the normal is pointing in the wrong dir
+        let distance = Vector.dot(normal, a.point);
+        let newPoint = get_minkowski_point(shape1, shape2, normal);
+        let gap = Vector.dot(normal, newPoint.point) - distance;
+        if (gap <= EPA_EPSILON) return get_epa_result(a, b, normal, distance);
+        polygon.splice(best.edgeIndex + 1, 0, newPoint);
+    }
 }
