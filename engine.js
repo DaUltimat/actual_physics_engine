@@ -17,7 +17,7 @@ BODIES.unshift(new Capsule(300, 400, 600, 450, 37.5, 1));
 BODIES.unshift(new Box(150, 100, 200, 300, 1));
 BODIES.unshift(new Berb(150, 100, 1));
 BODIES.push(new Triangle(300, 600, 600, 650, 500, 800, 1));
-listen(BODIES[0]);
+listen(BODIES[1]);
 surround_walls();
 
 BODIES.forEach((body, i) => { get_body_aabb(body, false) });
@@ -52,11 +52,26 @@ function update_all_collision() {
 
             if(best_sat.axis != null) {
                 // best_sat.axis.draw(best_sat.vertex.x, best_sat.vertex.y, best_sat.pen, "red");
-
                 COLLISIONS.push(new Coll_Data(body1, body2, best_sat.axis, best_sat.pen, best_sat.vertex));
             }
         }
     });
+
+    // TEST
+
+    // let BIG_COLLISION = get_distance_gjk(BODIES[1].comp[0], BODIES[4].comp[0]);
+    // console.log(BIG_COLLISION);
+    // if(BIG_COLLISION.collision == false) {
+    //     if(BIG_COLLISION.distance > 0) {
+    //         let COOL_LINE = new Line(BIG_COLLISION.closestA.x, BIG_COLLISION.closestA.y, BIG_COLLISION.closestB.x, BIG_COLLISION.closestB.y);
+    //         COOL_LINE.draw();
+    //     }
+    // } else {
+    //     let COOL_LINE = new Line(BIG_COLLISION.closestA.x, BIG_COLLISION.closestA.y, BIG_COLLISION.closestB.x, BIG_COLLISION.closestB.y);
+    //     COOL_LINE.draw();
+    // }
+
+    // TEST
 
     if (COLLISIONS.length === 0) return;
 
@@ -71,7 +86,7 @@ function update_all_collision() {
 }
 
 function loop(time) {
-    requestAnimationFrame(() => {loop(performance.now())});
+    // requestAnimationFrame(() => {loop(performance.now())});
 
     if (!time) time = performance.now();
     const delta = time - lastTime;
@@ -111,6 +126,6 @@ function loop(time) {
     c.restore();
 }
 
-// setInterval(loop, 1000/60);
+setInterval(() => {loop(performance.now())}, 1000/120);
 
 loop();

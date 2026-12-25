@@ -1,5 +1,6 @@
 const GJK_EPSILON = 1e-8;
 const GJK_EPSILON_SQ = GJK_EPSILON * GJK_EPSILON;
+const MAX_EPA_ITERATIONS = 32;
 
 function is_near_zero(v) {
     return v.x * v.x + v.y * v.y < GJK_EPSILON_SQ;
@@ -117,6 +118,7 @@ function get_distance_result(simplex, closest) {
     let closestA = a.pointA.add((b ? b.pointA.sub(a.pointA) : new Vector(0, 0)).multi_one(t));
     let closestB = a.pointB.add((b ? b.pointB.sub(a.pointB) : new Vector(0, 0)).multi_one(t));
     return {
+        collision: false,
         distance: Math.sqrt(Vector.dot(closest, closest)),
         closestA,
         closestB
@@ -143,7 +145,8 @@ function get_distance_gjk(shape1, shape2) {
         simplex.push(point);
 
         let result = handle_simplex(simplex, dir);
-        if (result === true) return { distance: 0, closestA: null, closestB: null };
+        // if (result.collision) return { collision: true, distance: 0, closestA: null, closestB: null, simplex: result.simplex };
+        if (result.collision) return epa(shape1, shape2, simplex);
         simplex = result[0];
         closest = result[1].multi_one(-1);
     }
@@ -167,12 +170,12 @@ function simplex_linecase(simplex) {
 
 function simplex_tricase(simplex) {
     let [cVertex, bVertex, aVertex] = simplex;
-    if (is_origin_inside_triangle(aVertex, bVertex, cVertex)) return true;
+    if (is_origin_inside_triangle(aVertex, bVertex, cVertex)) return { collision: true, simplex };
     let p = closest_point_on_polygon(simplex);
     return [[...p.vertices], p.point.multi_one(-1)];
 }
 
-function epa(simplex) {
+function epa(shape1, shape2, simplex) {
     let polygon = simplex;
     for(var i = 0; i < MAX_EPA_ITERATIONS; i += 1) {
         let best = closest_point_on_polygon(polygon);
@@ -183,7 +186,28 @@ function epa(simplex) {
         let distance = Vector.dot(normal, a.point);
         let newPoint = get_minkowski_point(shape1, shape2, normal);
         let gap = Vector.dot(normal, newPoint.point) - distance;
-        if (gap <= EPA_EPSILON) return get_epa_result(a, b, normal, distance);
-        polygon.splice(best.edgeIndex + 1, 0, newPoint);
+        if (gap <= GJK_EPSILON) return get_epa_result(a, b, normal, distance);
+        polygon.splice(best.vert_index + 1, 0, newPoint);
     }
+}
+
+function get_epa_result(a, b, normal, depth) {
+    let ab = b.point.sub(a.point);
+    let lenSq = Vector.dot(ab, ab);
+    let t = 0;
+    if (lenSq > GJK_EPSILON_SQ) {
+        let closest = nearest_point_on_line(a.point, b.point);
+        t = Vector.dot(closest.sub(a.point), ab) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+    }
+    let closestA = a.pointA.add(b.pointA.sub(a.pointA).multi_one(t));
+    let closestB = a.pointB.add(b.pointB.sub(a.pointB).multi_one(t));
+    return {
+        collision: true,
+        penetrationDepth: depth,
+        normal: normal,
+        closestA: closestA,
+        closestB: closestB,
+        mtv: normal.multi_one(-depth)
+    };
 }
