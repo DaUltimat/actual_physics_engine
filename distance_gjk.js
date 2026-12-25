@@ -1,6 +1,5 @@
 const GJK_EPSILON = 1e-8;
 const GJK_EPSILON_SQ = GJK_EPSILON * GJK_EPSILON;
-const MAX_EPA_ITERATIONS = 32;
 
 function is_near_zero(v) {
     return v.x * v.x + v.y * v.y < GJK_EPSILON_SQ;
@@ -133,7 +132,29 @@ function get_distance_gjk(shape1, shape2) {
 
     for (let i = 0; i < MAXIUMUM_GJK_CYCLES; i += 1) {
         let distanceSq = Vector.dot(closest, closest);
-        if (distanceSq < GJK_EPSILON_SQ) return { distance: 0, closestA: null, closestB: null };
+        if (distanceSq < GJK_EPSILON_SQ) {
+            const directions = [
+                new Vector(1, 0),
+                new Vector(-1, 0),
+                new Vector(0, 1),
+                new Vector(0, -1)
+            ];
+            if (simplex.length === 2) {
+                const edge = simplex[1].point.sub(simplex[0].point);
+                if (!is_near_zero(edge)) {
+                    const perpendicular = edge.normal();
+                    directions.push(perpendicular, perpendicular.multi_one(-1));
+                }
+            }
+            const hull = convex_hull([
+                ...simplex,
+                ...directions.map(direction =>
+                    get_minkowski_point(shape1, shape2, direction)
+                )
+            ]);
+            if (hull.length >= 3 && origin_is_inside_hull(hull)) return epa(shape1, shape2, hull);
+            return { collision: false, distance: 0, closestA: null, closestB: null };
+        }
 
         dir = closest.multi_one(-1);
         let point = get_minkowski_point(shape1, shape2, dir);
@@ -176,19 +197,30 @@ function simplex_tricase(simplex) {
 }
 
 function epa(shape1, shape2, simplex) {
-    let polygon = simplex;
+    let polygon = simplex.slice();
+    let area = 0;
+
+    for (let i = 0; i < polygon.length; i += 1) {
+        area += Vector.cross(
+            polygon[i].point,
+            polygon[(i + 1) % polygon.length].point
+        );
+    }
+
+    if (area < 0) polygon.reverse();
     for(var i = 0; i < MAX_EPA_ITERATIONS; i += 1) {
         let best = closest_point_on_polygon(polygon);
         let a = best.edge[0];
         let b = best.edge[1];
         let edge = b.point.sub(a.point);
-        let normal = edge.normal(); // Might cause problems, maybe the normal is pointing in the wrong dir
-        let distance = Vector.dot(normal, a.point);
+        let normal = edge.c_normal();
+        let distance = Math.max(0, Vector.dot(normal, a.point));
         let newPoint = get_minkowski_point(shape1, shape2, normal);
         let gap = Vector.dot(normal, newPoint.point) - distance;
         if (gap <= GJK_EPSILON) return get_epa_result(a, b, normal, distance);
         polygon.splice(best.vert_index + 1, 0, newPoint);
     }
+    return null;
 }
 
 function get_epa_result(a, b, normal, depth) {
@@ -202,12 +234,13 @@ function get_epa_result(a, b, normal, depth) {
     }
     let closestA = a.pointA.add(b.pointA.sub(a.pointA).multi_one(t));
     let closestB = a.pointB.add(b.pointB.sub(a.pointB).multi_one(t));
+    let vertex = closestA.add(closestB).multi_one(0.5);
     return {
         collision: true,
-        penetrationDepth: depth,
-        normal: normal,
+        pen: depth,
+        axis: normal.multi_one(-1),
+        vertex: vertex,
         closestA: closestA,
-        closestB: closestB,
-        mtv: normal.multi_one(-depth)
+        closestB: closestB
     };
 }

@@ -28,6 +28,7 @@ class Coll_Data {
 
         let rel_vel = clos_vel1.sub(clos_vel2);
         let sep_vel = Vector.dot(rel_vel, this.normal);
+        if (sep_vel >= 0) return;
         let new_sep_vel = -sep_vel * Math.min(this.object1.elasticity, this.object2.elasticity);
         let vsep_dif = new_sep_vel - sep_vel;
         

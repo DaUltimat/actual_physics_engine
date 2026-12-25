@@ -24,6 +24,7 @@ class Polygon {
         this.ref_verticies = verticies;
         this.pos = new Vector(x, y);
         this.angle = 0;
+        this.winding = this.get_winding();
         this.offset = offset;
         // if(check_concavity) this.ref_verticies = this.fix_concavity();
         this.dont_align = dont_align;
@@ -67,6 +68,19 @@ class Polygon {
         }
 
         return lines;
+    }
+
+    get_winding() {
+        let area = 0;
+
+        for (let i = 0; i < this.verticies.length; i++) {
+            let a = this.verticies[i];
+            let b = this.verticies[(i + 1) % this.verticies.length];
+
+            area += Vector.cross(a, b);
+        }
+
+        return area > 0 ? 1 : -1;
     }
 
     return_inertia(mass) {

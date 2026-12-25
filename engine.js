@@ -1,7 +1,8 @@
 let BODIES = [];
 let COLLISIONS = [];
-const MAX_PASSES = 5;
-const MAXIUMUM_GJK_CYCLES = 30;
+const MAX_PASSES = 6;
+const MAXIUMUM_GJK_CYCLES = 40;
+const MAX_EPA_ITERATIONS = 64;
 
 let lastTime = performance.now();
 let fps = 0;
@@ -14,9 +15,9 @@ const rotation_friction = .9;
 
 default_spawn();
 BODIES.unshift(new Capsule(300, 400, 600, 450, 37.5, 1));
-BODIES.unshift(new Box(150, 100, 200, 300, 1));
+BODIES.unshift(new Box(150, 1300, 200, 300, 1));
 BODIES.unshift(new Berb(150, 100, 1));
-BODIES.push(new Triangle(300, 600, 600, 650, 500, 800, 1));
+BODIES.push(new Triangle(300, 1200, 600, 650, 500, 800, 1));
 listen(BODIES[1]);
 surround_walls();
 
@@ -33,45 +34,32 @@ function update_all_collision() {
 
             if(!get_collision_broadway(body1, body2)) continue;
 
-            let best_sat = {
-                pen: null,
+            let best_collision = {
+                collision: true,
+                pen: -Infinity,
                 axis: null,
-                vertex: null
-            }
+                vertex: null,
+                closestA: null,
+                closestB: null
+            };
 
             for(var k = 0; k < BODIES[i].comp.length; k += 1) {
                 let comp1 = body1.comp[k];
                 for(var l = 0; l < BODIES[j].comp.length; l += 1) {
                     let comp2 = body2.comp[l];
-                    let collision = detect_collision_pp_sat(comp1, comp2);
-                    if(collision.pen > best_sat.pen) {
-                        best_sat = collision;
+                    let collision = get_distance_gjk(comp1, comp2);
+                    if(collision && collision.collision && collision.pen > best_collision.pen) {
+                        best_collision = collision;
                     }
                 }
             }
 
-            if(best_sat.axis != null) {
-                // best_sat.axis.draw(best_sat.vertex.x, best_sat.vertex.y, best_sat.pen, "red");
-                COLLISIONS.push(new Coll_Data(body1, body2, best_sat.axis, best_sat.pen, best_sat.vertex));
+            if(best_collision.axis != null) {
+                // best_collision.axis.draw(best_collision.vertex.x, best_collision.vertex.y, best_collision.pen, "red");
+                COLLISIONS.push(new Coll_Data(body1, body2, best_collision.axis, best_collision.pen, best_collision.vertex));
             }
         }
     });
-
-    // TEST
-
-    // let BIG_COLLISION = get_distance_gjk(BODIES[1].comp[0], BODIES[4].comp[0]);
-    // console.log(BIG_COLLISION);
-    // if(BIG_COLLISION.collision == false) {
-    //     if(BIG_COLLISION.distance > 0) {
-    //         let COOL_LINE = new Line(BIG_COLLISION.closestA.x, BIG_COLLISION.closestA.y, BIG_COLLISION.closestB.x, BIG_COLLISION.closestB.y);
-    //         COOL_LINE.draw();
-    //     }
-    // } else {
-    //     let COOL_LINE = new Line(BIG_COLLISION.closestA.x, BIG_COLLISION.closestA.y, BIG_COLLISION.closestB.x, BIG_COLLISION.closestB.y);
-    //     COOL_LINE.draw();
-    // }
-
-    // TEST
 
     if (COLLISIONS.length === 0) return;
 

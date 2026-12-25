@@ -28,6 +28,10 @@ class Vector {
         return new Vector(-this.y, this.x).unit();
     }
 
+    c_normal() {
+        return new Vector(this.y, -this.x).unit();
+    }
+
     unit() {
         if (this.mag() == 0) {
             return new Vector(0, 0);
