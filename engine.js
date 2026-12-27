@@ -1,6 +1,6 @@
 let BODIES = [];
 let COLLISIONS = [];
-const MAX_PASSES = 20;
+const MAX_PASSES = 6;
 const MAXIUMUM_GJK_CYCLES = 40;
 const MAX_EPA_ITERATIONS = 64;
 const gravity = new Vector(0, 0.25);
@@ -11,7 +11,7 @@ let screenspace = [0, window.innerWidth, 0, window.innerHeight];
 let lastTime = performance.now();
 let fps = 0;
 const fpsSamples = [];
-let FPS_SAMPLE_COUNT = 6;
+let FPS_SAMPLE_COUNT = 40;
 const MAX_WORKER_COUNT = navigator.hardwareConcurrency - 1;
 
 const friction = .97;

@@ -1,11 +1,12 @@
-function generate_circle_vertices(radius, rotation, amount, completion) {
+function generate_circle_vertices(radius, rotation, amount, completion, clockwise = true) {
     const vertices = [];
     const startAngle = rotation * Math.PI / 180;
+    const direction = clockwise ? 1 : -1;
     const arc = Math.PI * 2 * completion;
     const fullCircle = completion === 1;
 
     for (let i = 0; i < amount; i++) {
-        const angle = startAngle + arc * (
+        const angle = startAngle + direction * arc * (
             fullCircle ? i / amount : i / (amount - 1)
         );
 
