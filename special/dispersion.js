@@ -3,7 +3,7 @@ function default_spawn() {
 }
 
 function random_spawn(amount) {
-    while (BODIES.length < amount) {
+    for(var i = 0; i < amount; i += 1) {
         let radius = Math.floor(Math.random() * 7 + 1) * 25;
         let position = new Vector(Math.floor(Math.random() * (canvas.width - 2 * radius)) + radius, Math.floor(Math.random() * (canvas.height - 2 * radius)) + radius);
         let mass = Math.random() * 5;

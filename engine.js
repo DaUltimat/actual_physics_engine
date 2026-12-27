@@ -1,13 +1,17 @@
 let BODIES = [];
 let COLLISIONS = [];
-const MAX_PASSES = 6;
+const MAX_PASSES = 20;
 const MAXIUMUM_GJK_CYCLES = 40;
 const MAX_EPA_ITERATIONS = 64;
+const gravity = new Vector(0, 0.25);
+let gravity_switch = false;
+
+let screenspace = [0, window.innerWidth, 0, window.innerHeight];
 
 let lastTime = performance.now();
 let fps = 0;
 const fpsSamples = [];
-let FPS_SAMPLE_COUNT = 240;
+let FPS_SAMPLE_COUNT = 6;
 const MAX_WORKER_COUNT = navigator.hardwareConcurrency - 1;
 
 const friction = .97;
@@ -16,7 +20,7 @@ const rotation_friction = .9;
 default_spawn();
 BODIES.unshift(new Capsule(300, 400, 600, 450, 37.5, 1));
 BODIES.unshift(new Box(150, 1300, 200, 300, 1));
-BODIES.unshift(new Berb(150, 100, 1));
+BODIES.unshift(new Berb(150, 100, 3));
 BODIES.push(new Triangle(300, 1200, 600, 650, 500, 800, 1));
 listen(BODIES[1]);
 surround_walls();
@@ -88,6 +92,7 @@ function loop(time) {
     c.clearRect(0, 0, canvas.width, canvas.height);
 
     BODIES.forEach((body, i) => {
+        if(body.inv_mass && gravity_switch) body.vel = body.vel.add(gravity);
         body.update();
         body.sync_comps();
     });
@@ -98,6 +103,10 @@ function loop(time) {
     }
 
     BODIES.forEach((body, i) => {
+        // if(!(body.bounds[1] < screenspace[0] || 
+        //      body.bounds[0] > screenspace[1] || 
+        //      body.bounds[3] < screenspace[2] || 
+        //      body.bounds[2] > screenspace[3])) body.draw();
         body.draw();
         body.display();
     });

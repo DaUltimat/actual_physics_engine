@@ -28,8 +28,8 @@ class Body {
     }
     update() {}
     round_vels() {
-        if (Math.abs(this.vel.x) < 0.05 * this.mass) this.vel.x = 0;
-        if (Math.abs(this.vel.y) < 0.05 * this.mass) this.vel.y = 0;
+        if (Math.abs(this.vel.x) < 0.01 * this.mass) this.vel.x = 0;
+        if (Math.abs(this.vel.y) < 0.01 * this.mass) this.vel.y = 0;
         if (Math.abs(this.angular_vel) < 0.0001 * this.mass) this.angular_vel = 0;
     }
 }
@@ -286,6 +286,43 @@ class Triangle extends Body {
     update() {
         register_bx(this);
 
+        this.acc = this.acc.unit().multi_one(this.acceleration);
+        this.vel = this.vel.add(this.acc);
+        this.vel = this.vel.multi_one(friction);
+        this.pos = this.pos.add(this.vel);
+
+        this.angular_vel *= rotation_friction;
+        this.angle += this.angular_vel;
+
+        this.round_vels();
+    }
+
+    sync_comps() {
+        this.comp[0].pos = this.pos;
+        this.comp[0].angle = this.angle;
+        this.comp[0].verticies = this.comp[0].return_verticies();
+    }
+
+    draw() {
+        this.comp[0].draw();
+    }
+}
+
+class Socket extends Body {
+    constructor(pos, mass) {
+        super();
+        this.pos = pos;
+        let res_1 = generate_circle_vertices(100, 0, 16, .6);
+        let res_2 = generate_circle_vertices(140, 0, 16, .6);
+        this.comp = [new Polygon(this.pos.x, this.pos.y, res_2.concat(res_1))];
+        
+        this.mass = mass;
+        this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
+        this.inertia = this.comp[0].return_inertia(this.mass) / 100;
+        this.inv_inertia = this.inertia == 0 ? 0 : 1 / this.inertia;
+    }
+
+    update() {
         this.acc = this.acc.unit().multi_one(this.acceleration);
         this.vel = this.vel.add(this.acc);
         this.vel = this.vel.multi_one(friction);
