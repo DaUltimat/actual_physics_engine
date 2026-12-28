@@ -1,4 +1,5 @@
 let BODIES = [];
+let JOINTS = [];
 let COLLISIONS = [];
 const MAX_PASSES = 6;
 const MAXIUMUM_GJK_CYCLES = 40;
@@ -70,6 +71,10 @@ function update_all_collision() {
     COLLISIONS.forEach((collision, i) => {
         collision.pen_res();
         collision.coll_res();
+    });
+
+    JOINTS.forEach((joint, i)=>{
+        joint.solve_position();
     });
 
     BODIES.forEach((body, i) => {

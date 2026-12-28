@@ -32,7 +32,7 @@ class Body {
         if (Math.abs(this.vel.y) < 0.01 * this.mass) this.vel.y = 0;
         if (Math.abs(this.angular_vel) < 0.0001 * this.mass) this.angular_vel = 0;
     }
-    worldToLocal(world_point) {
+    world_to_local(world_point) {
         return rt_matrix(-this.angle).multi_vec(world_point.sub(this.pos));
     }
 }
