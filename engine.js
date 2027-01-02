@@ -21,10 +21,14 @@ const rotation_friction = .9;
 default_spawn();
 BODIES.unshift(new Capsule(300, 400, 600, 450, 37.5, 1));
 BODIES.unshift(new Box(150, 1300, 200, 300, 1));
-BODIES.unshift(new Berb(150, 100, 3));
+BODIES.unshift(new Capsule(510, 35, 610, 35, 25, 0.25));
+BODIES.unshift(new Capsule(-210, 35, -310, 35, 25, 0.25));
+BODIES.unshift(new Berb(150, 100, 3, 2));
+BODIES.unshift(new Capsule(300, 35, 450, 35, 25, 0.25));
+BODIES.unshift(new Capsule(0, 35, -150, 35, 25, 0.25));
 BODIES.push(new Triangle(300, 1200, 600, 650, 500, 800, 1));
-listen(BODIES[1]);
-surround_walls();
+listen(BODIES[2]);
+// surround_walls();
 
 BODIES.forEach((body, i) => { get_body_aabb(body, false) });
 
@@ -66,15 +70,24 @@ function update_all_collision() {
         }
     });
 
-    if (COLLISIONS.length === 0) return;
+    if (COLLISIONS.length === 0) {
+        JOINTS.forEach((joint) => {
+            joint.update(1, 0.001, 1000/fps);
+        });
+
+        BODIES.forEach((body) => {
+            body.sync_comps();
+        });
+        return;
+    }
 
     COLLISIONS.forEach((collision, i) => {
         collision.pen_res();
         collision.coll_res();
     });
 
-    JOINTS.forEach((joint, i)=>{
-        joint.solve_position();
+    JOINTS.forEach((joint) => {
+        joint.update(1, 0.001, 1000/fps);
     });
 
     BODIES.forEach((body, i) => {
@@ -104,7 +117,6 @@ function loop(time) {
 
     for (let pass = 0; pass < MAX_PASSES; pass += 1) {
         update_all_collision();
-        if (COLLISIONS.length === 0) break;
     }
 
     BODIES.forEach((body, i) => {
@@ -131,3 +143,10 @@ function loop(time) {
 setInterval(() => {loop(performance.now())}, 1000/120);
 
 loop();
+
+BODIES[0].pos.x -= 2.5;
+BODIES[1].pos.x += 2.5;
+JOINTS.push(new RevoluteJoint(BODIES[1], BODIES[2], new Vector(270, 35),  new Motor(0, 0.5)));
+JOINTS.push(new RevoluteJoint(BODIES[0], BODIES[2], new Vector(30, 35),   new Motor(0, 0.5)));
+JOINTS.push(new RevoluteJoint(BODIES[0], BODIES[3], new Vector(-185, 35), new Motor(0, 0.5)));
+JOINTS.push(new RevoluteJoint(BODIES[1], BODIES[4], new Vector(485, 35),  new Motor(0, 0.5)));

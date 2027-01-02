@@ -77,10 +77,10 @@ function register_berb(berb) {
     }
 
     if(berb.keys.a) {
-        berb.angular_vel = -0.03;
+        berb.angular_vel = -0.06;
     }
     if(berb.keys.d) {
-        berb.angular_vel = 0.03;
+        berb.angular_vel = 0.06;
     }
 }
 

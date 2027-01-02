@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../style.css">
+    <title>Body Maker</title>
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.querySelector("#canvas");
+        const c = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth - 2;
+        canvas.height = window.innerHeight + 2;
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/poly-decomp@0.3.0/build/decomp.min.js"></script>
+
+    <script src="../render.js"></script>
+    <script src="../vector.js"></script>
+    <script src="../vertex_circle.js"></script>
+    <script src="../shapes.js"></script>
+    <script src="../bodies.js"></script>
+    <script src="../joint.js"></script>
+    <script src="../matrix.js"></script>
+    <script src="../intersect_gjk.js"></script>
+    <script src="controller.js"></script>
+</body>
+
+</html>

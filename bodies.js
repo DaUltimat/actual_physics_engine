@@ -38,43 +38,46 @@ class Body {
 }
 
 class Berb extends Body {
-        constructor(x, y, mass) {
+        constructor(x, y, mass, scale = 1) {
         super();
         this.comp = [];
         this.pos = new Vector(x, y);
+        this.scale = scale;
 
-        let head = new Circle(0, 0, 40, new Vector(0, -50));
+        const scaled = (point) => new Vector(point.x * scale, point.y * scale);
+
+        let head = new Circle(0, 0, 40 * scale, scaled(new Vector(0, -50)));
         let body_upper_left = new Polygon(x, y, [
-            new Vector( 0,   25),
-            new Vector(-20,  25),
-            new Vector(-60, -25),
-            new Vector(-40, -35),
-            new Vector( 0,  -10),
+            scaled(new Vector( 0,   25)),
+            scaled(new Vector(-20,  25)),
+            scaled(new Vector(-60, -25)),
+            scaled(new Vector(-40, -35)),
+            scaled(new Vector( 0,  -10)),
         ], true);
         let body_upper_right = new Polygon(x, y, [
-            new Vector(0,   25),
-            new Vector(20,  25),
-            new Vector(60, -25),
-            new Vector(40, -35),
-            new Vector(0,  -10),
+            scaled(new Vector(0,   25)),
+            scaled(new Vector(20,  25)),
+            scaled(new Vector(60, -25)),
+            scaled(new Vector(40, -35)),
+            scaled(new Vector(0,  -10)),
         ], true);
         let body_middle = new Polygon(x, y, [
-            new Vector( 20, 45),
-            new Vector(-20, 45),
-            new Vector(-20, 25),
-            new Vector( 20, 25)
+            scaled(new Vector( 20, 45)),
+            scaled(new Vector(-20, 45)),
+            scaled(new Vector(-20, 25)),
+            scaled(new Vector( 20, 25))
         ], true);
         let body_lower = new Polygon(x, y, [
-            new Vector( 20, 45),
-            new Vector(-20, 45),
-            new Vector(-30, 70),
-            new Vector( 30, 70)
+            scaled(new Vector( 20, 45)),
+            scaled(new Vector(-20, 45)),
+            scaled(new Vector(-30, 70)),
+            scaled(new Vector( 30, 70))
         ], true);
         let ass = new Polygon(x, y, [
-            new Vector( 20, 80),
-            new Vector(-20, 80),
-            new Vector(-30, 70),
-            new Vector( 30, 70)
+            scaled(new Vector( 20, 80)),
+            scaled(new Vector(-20, 80)),
+            scaled(new Vector(-30, 70)),
+            scaled(new Vector( 30, 70))
         ], true);
 
         this.comp.push(head);
@@ -86,7 +89,7 @@ class Berb extends Body {
         
         this.mass = mass;
         this.inv_mass = this.mass == 0 ? 0 : 1 / this.mass;
-        this.inertia = this.mass * 1000; //CHANGE
+        this.inertia = this.mass * 1000 * scale * scale; //CHANGE
         this.inv_inertia = this.mass === 0 ? 0 : 1 / this.inertia;
     }
 
